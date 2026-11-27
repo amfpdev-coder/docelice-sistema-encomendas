@@ -21,29 +21,30 @@ const LojaSchema = z.object({
     horarioRetirada: z.object({ inicio: hora, fim: hora }),
 });
 
-const CorForminhaSchema = z.object({
+const SaborDocinhoSchema = z.object({
     nome: textoObrigatorio,
-    hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'cor no formato #RRGGBB'),
+    preco: precoEmReais,
 });
 
-const CategoriaDocinhoSchema = z.object({
-    id: textoObrigatorio,
+const OpcionalDocinhoSchema = z.object({
     nome: textoObrigatorio,
-    descricao: z.string(),
-    preco: precoEmReais,
-    imagem: z.string().nullable(),
-    sugestaoObservacao: z.string().optional(),
-    sabores: z.array(textoObrigatorio).min(1),
+    /** Valor do acréscimo em reais. 0 = sem custo. */
+    acrescimo: z.number().min(0),
+    /** Cobra o acréscimo a cada N docinhos (ex.: 25). null = valor único por pedido. */
+    aCada: z.number().int().positive().nullable(),
 });
 
 const DocinhosSchema = z
     .object({
+        nome: textoObrigatorio,
+        descricao: z.string(),
+        imagem: z.string().nullable(),
         peso: textoObrigatorio,
         minimoTotal: z.number().int().positive(),
         passo: z.number().int().positive(),
-        maxCoresForminha: z.number().int().positive(),
-        coresForminha: z.array(CorForminhaSchema).min(1),
-        categorias: z.array(CategoriaDocinhoSchema).min(1),
+        sugestaoObservacao: z.string().optional(),
+        sabores: z.array(SaborDocinhoSchema).min(1),
+        opcionais: z.array(OpcionalDocinhoSchema),
     })
     .refine((d) => d.minimoTotal % d.passo === 0, {
         message: 'o mínimo precisa ser múltiplo do passo (ex.: mínimo 50, passo 25)',
@@ -72,26 +73,18 @@ const TortasSchema = z.object({
     acabamentos: z.array(z.object({ nome: textoObrigatorio, acrescimo: z.number().min(0) })).min(1),
 });
 
-const SlideVitrineSchema = z.object({
-    aba: z.enum(['docinhos', 'tortas']),
-    imagem: z.string().nullable(),
-    titulo: textoObrigatorio,
-    legenda: z.string(),
-});
-
 const InfoSchema = z.object({ titulo: textoObrigatorio, texto: textoObrigatorio });
 
 export const CardapioSchema = z.object({
     loja: LojaSchema,
     docinhos: DocinhosSchema,
     tortas: TortasSchema,
-    vitrine: z.array(SlideVitrineSchema),
     infos: z.array(InfoSchema),
 });
 
 /** O cardápio completo, já validado. */
 export type Cardapio = z.infer<typeof CardapioSchema>;
-export type CategoriaDocinho = z.infer<typeof CategoriaDocinhoSchema>;
+export type SaborDocinho = z.infer<typeof SaborDocinhoSchema>;
 export type TamanhoTorta = z.infer<typeof TamanhoTortaSchema>;
 
 /** Valida dados desconhecidos e devolve o cardápio tipado, ou lança um erro legível. */

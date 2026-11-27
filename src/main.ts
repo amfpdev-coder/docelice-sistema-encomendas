@@ -10,13 +10,7 @@ import './estilos/efeitos.css';
 
 import { ligarBarra } from './cardapio/barra';
 import { elemento } from './cardapio/dom';
-import {
-    ativarInclinacao3D,
-    ativarRevelar,
-    mostrarVitrines,
-    pintarCarrosseis,
-    prepararAbertura,
-} from './cardapio/efeitos';
+import { ativarInclinacao3D, ativarRevelar } from './cardapio/efeitos';
 import { ativarReservaDeImagens } from './cardapio/imagens';
 import { configurarFechamento } from './cardapio/montador-comum';
 import { abrirMontadorDocinho } from './cardapio/montador-docinho';
@@ -29,7 +23,6 @@ import { carregarCardapio } from './servicos/carregar-cardapio';
 import { armazenamentoDoNavegador } from './servicos/navegador';
 
 ativarReservaDeImagens();
-prepararAbertura(pintarCarrosseis);
 configurarNavegacao();
 
 const montador = elemento<HTMLDialogElement>('#montador');
@@ -42,7 +35,6 @@ try {
     const carrinho = new Carrinho(armazenamentoDoNavegador());
 
     mostrarLoja(cardapio);
-    mostrarVitrines(cardapio);
     mostrarDocinhos(cardapio);
     mostrarTortas(cardapio);
     mostrarInfos(cardapio);
@@ -54,9 +46,7 @@ try {
 
         const produto = alvo.closest<HTMLElement>('[data-produto]')?.dataset.produto;
         if (produto === 'torta') abrirMontadorTorta(montador, cardapio, carrinho);
-        else if (produto?.startsWith('docinho:')) {
-            abrirMontadorDocinho(montador, cardapio, carrinho, produto.slice('docinho:'.length));
-        }
+        else if (produto === 'docinhos') abrirMontadorDocinho(montador, cardapio, carrinho);
 
         if (alvo.closest('#barra-carrinho')) abrirSacola(sacola, cardapio, carrinho);
     });

@@ -17,7 +17,7 @@ interface LinhaProduto {
     precoHtml: string;
     chips: string[];
     imagem: string | null;
-    /** Identifica o produto, ex.: "docinho:tradicionais" ou "torta" */
+    /** Identifica o produto: "docinhos" ou "torta" */
     produto: string;
 }
 
@@ -34,7 +34,7 @@ function linhaProduto(p: LinhaProduto): string {
                 <p class="produto__desc">${escapar(p.descricao)}</p>
                 <p class="produto__detalhe">${escapar(p.detalhe)}</p>
                 <div class="produto__rodape">
-                    <span class="produto__preco">${p.precoHtml}</span>
+                    ${p.precoHtml ? `<span class="produto__preco">${p.precoHtml}</span>` : ''}
                     ${chips}
                 </div>
             </div>
@@ -46,44 +46,31 @@ function linhaProduto(p: LinhaProduto): string {
 }
 
 export function mostrarLoja(cardapio: Cardapio): void {
-    const { loja, docinhos } = cardapio;
+    const { loja } = cardapio;
 
     elemento('#nome-loja').textContent = loja.nome;
 
     const insta = elemento<HTMLAnchorElement>('#link-instagram');
     insta.href = `https://instagram.com/${loja.instagram}`;
     elemento('#link-instagram span').textContent = `@${loja.instagram}`;
-
-    const chips = [
-        `Mínimo ${docinhos.minimoTotal} docinhos`,
-        `Sinal de ${loja.sinalPercentual}%`,
-        'Retirada no local',
-    ];
-    elemento('#loja-chips').insertAdjacentHTML(
-        'beforeend',
-        chips.map((c) => `<li class="chip">${escapar(c)}</li>`).join(''),
-    );
-
-    elemento('#nota-docinhos').textContent =
-        `${docinhos.peso} cada · mínimo de ${docinhos.minimoTotal} · sabores de ${docinhos.passo} em ${docinhos.passo}`;
+    const zap = elemento<HTMLAnchorElement>('#link-whatsapp');
+    zap.href = `https://wa.me/${loja.whatsapp}`;
+    elemento('#link-whatsapp span').textContent = loja.telefoneExibicao;
 }
 
 export function mostrarDocinhos(cardapio: Cardapio): void {
     const { docinhos } = cardapio;
 
-    elemento('#lista-docinhos').innerHTML = docinhos.categorias
-        .map((categoria) =>
-            linhaProduto({
-                titulo: categoria.nome,
-                descricao: categoria.descricao,
-                detalhe: categoria.sabores.join(' · '),
-                precoHtml: `${formatarReais(centavos(categoria.preco))} <small>/unid.</small>`,
-                chips: [docinhos.peso],
-                imagem: categoria.imagem,
-                produto: `docinho:${categoria.id}`,
-            }),
-        )
-        .join('');
+    // Um card só. O preço fica na seleção de sabores (montador)
+    elemento('#lista-docinhos').innerHTML = linhaProduto({
+        titulo: docinhos.nome,
+        descricao: docinhos.descricao,
+        detalhe: '',
+        precoHtml: '',
+        chips: [],
+        imagem: docinhos.imagem,
+        produto: 'docinhos',
+    });
 }
 
 export function mostrarTortas(cardapio: Cardapio): void {
@@ -124,9 +111,9 @@ export function mostrarInfos(cardapio: Cardapio): void {
 
     elemento('#contatos').innerHTML = `
         <p class="contatos__titulo">Ficou com dúvida?</p>
-        <p class="contatos__linha">${escapar(loja.telefoneExibicao)} · @${escapar(loja.instagram)}</p>
+        <p class="contatos__linha">Chama a gente nas nossas redes.</p>
         <div class="contatos__botoes">
-            <a class="botao" href="https://wa.me/${escapar(loja.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="botao" href="https://wa.me/${escapar(loja.whatsapp)}" target="_blank" rel="noopener">WhatsApp da Docelice</a>
             <a class="botao botao--contorno" href="https://instagram.com/${escapar(loja.instagram)}" target="_blank" rel="noopener">Instagram</a>
         </div>`;
 }

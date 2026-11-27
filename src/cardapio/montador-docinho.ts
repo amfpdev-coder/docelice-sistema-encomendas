@@ -1,4 +1,4 @@
-/** Etapa 10.3: montador de docinhos (sabores de 25 em 25, mínimo de 50, até N cores). */
+/** Montador de docinhos: sabores de 25 em 25 (cada um com seu preço), mínimo de 50 e opcionais. */
 import type { Carrinho } from '../dominio/carrinho';
 import type { Cardapio } from '../dominio/cardapio';
 import { centavos, formatarReais } from '../dominio/dinheiro';
@@ -6,9 +6,9 @@ import {
     montarItemDocinhos,
     pendenciaDocinhos,
     totalUnidades,
+    valorDocinhosCentavos,
     type EscolhaDocinhos,
 } from '../dominio/docinhos';
-import { juntarComE } from '../dominio/texto';
 import { novoId } from '../servicos/navegador';
 import { avisar } from './aviso';
 import { escapar } from './dom';
@@ -23,58 +23,55 @@ import {
     topoProduto,
 } from './montador-comum';
 
+/** "Sem acréscimo", "+ R$ 2,50 a cada 25" ou "+ R$ 15,00 valor único" */
+function textoAcrescimo(acrescimo: number, aCada: number | null): string {
+    if (acrescimo === 0) return 'Sem acréscimo';
+    const valor = `+ ${formatarReais(centavos(acrescimo))}`;
+    return aCada === null ? `${valor} valor único` : `${valor} a cada ${aCada}`;
+}
+
 export function abrirMontadorDocinho(
     painel: HTMLDialogElement,
     cardapio: Cardapio,
     carrinho: Carrinho,
-    categoriaId: string,
 ): void {
     const regras = cardapio.docinhos;
-    const categoria = regras.categorias.find((c) => c.id === categoriaId);
-    if (!categoria) return;
+    const quantidades = regras.sabores.map(() => 0);
+    let opcionais: string[] = [];
 
-    const precoUnidade = centavos(categoria.preco);
-    const quantidades = categoria.sabores.map(() => 0);
-    let cores: string[] = [];
-
-    const linhasSabores = categoria.sabores
+    const linhasSabores = regras.sabores
         .map(
             (sabor, i) => `
             <div class="opcao" data-linha="${i}">
                 <span class="opcao__texto">
-                    <span id="sabor-${i}">${escapar(sabor)}</span>
-                    <small>${formatarReais(precoUnidade * regras.passo)} a cada ${regras.passo}</small>
+                    <span id="sabor-${i}">${escapar(sabor.nome)}</span>
+                    <small>${formatarReais(centavos(sabor.preco))} a unidade</small>
                 </span>
                 <div class="stepper stepper--vazio" role="group" aria-labelledby="sabor-${i}">
-                    <button type="button" class="stepper__btn" data-menos="${i}" aria-label="Menos ${regras.passo} de ${escapar(sabor)}">${ICONE_MENOS}</button>
+                    <button type="button" class="stepper__btn" data-menos="${i}" aria-label="Menos ${regras.passo} de ${escapar(sabor.nome)}">${ICONE_MENOS}</button>
                     <output class="stepper__valor" id="qtd-${i}">0</output>
-                    <button type="button" class="stepper__btn stepper__btn--mais" data-mais="${i}" aria-label="Mais ${regras.passo} de ${escapar(sabor)}">${ICONE_MAIS}</button>
+                    <button type="button" class="stepper__btn stepper__btn--mais" data-mais="${i}" aria-label="Mais ${regras.passo} de ${escapar(sabor.nome)}">${ICONE_MAIS}</button>
                 </div>
             </div>`,
         )
         .join('');
 
-    const linhasCores = regras.coresForminha
+    const linhasOpcionais = regras.opcionais
         .map(
-            (cor) => `
+            (opcional) => `
             <label class="opcao">
-                <span class="amostra" style="background:${escapar(cor.hex)}" aria-hidden="true"></span>
-                <span class="opcao__texto"><span>${escapar(cor.nome)}</span></span>
-                <input type="checkbox" class="marcador marcador--caixa" name="cor" value="${escapar(cor.nome)}" />
+                <span class="opcao__texto">
+                    <span>${escapar(opcional.nome)}</span>
+                    <small>${textoAcrescimo(opcional.acrescimo, opcional.aCada)}</small>
+                </span>
+                <input type="checkbox" class="marcador marcador--caixa" name="opcional" value="${escapar(opcional.nome)}" />
             </label>`,
         )
         .join('');
 
-    const variasCores = regras.maxCoresForminha > 1;
-
     painel.innerHTML = `
         <div class="sheet__corpo">
-            ${topoProduto(
-                categoria.nome,
-                categoria.descricao,
-                `${formatarReais(precoUnidade)} <small>por unidade · ${escapar(regras.peso)} cada</small>`,
-                categoria.imagem,
-            )}
+            ${topoProduto(regras.nome, regras.descricao, '', regras.imagem)}
 
             <section class="grupo" aria-labelledby="g-sabores">
                 ${cabecaGrupo(
@@ -86,29 +83,29 @@ export function abrirMontadorDocinho(
                 ${linhasSabores}
             </section>
 
-            <section class="grupo" role="group" aria-labelledby="g-cor">
+            <section class="grupo" role="group" aria-labelledby="g-opcionais">
                 ${cabecaGrupo(
-                    'g-cor',
-                    variasCores ? 'Cores da forminha' : 'Cor da forminha',
-                    variasCores
-                        ? `Escolha até ${regras.maxCoresForminha} cores · forminha quatro pétalas`
-                        : 'Forminha quatro pétalas',
-                    'Obrigatório',
+                    'g-opcionais',
+                    'Opcionais',
+                    'Sem opcional, vai na forminha padrão rosa e marrom',
+                    'Opcional',
                 )}
-                ${linhasCores}
+                ${linhasOpcionais}
             </section>
 
-            ${grupoObservacao(categoria.sugestaoObservacao ?? 'Alguma preferência?')}
+            ${grupoObservacao(regras.sugestaoObservacao ?? 'Alguma preferência?')}
         </div>
         ${rodapeProduto()}`;
 
     const lerObservacao = ligarObservacao(painel);
     const botaoAdicionar = painel.querySelector<HTMLButtonElement>('[data-adicionar]')!;
-    const caixasCores = Array.from(painel.querySelectorAll<HTMLInputElement>('input[name="cor"]'));
+    const caixasOpcionais = Array.from(
+        painel.querySelectorAll<HTMLInputElement>('input[name="opcional"]'),
+    );
 
     const escolhaAtual = (): EscolhaDocinhos => ({
         quantidades,
-        cores,
+        opcionais,
         observacao: lerObservacao(),
     });
 
@@ -122,26 +119,21 @@ export function abrirMontadorDocinho(
                 ?.classList.toggle('stepper--vazio', quantidade === 0);
         });
 
-        // Com o máximo de cores marcado, as outras ficam bloqueadas
-        const cheio = cores.length >= regras.maxCoresForminha;
-        for (const caixa of caixasCores) caixa.disabled = cheio && !caixa.checked;
-
         marcarSelo(
             painel,
             'g-sabores',
             total >= regras.minimoTotal,
             `${total}/${regras.minimoTotal}`,
         );
-        marcarSelo(painel, 'g-cor', cores.length > 0, 'Obrigatório');
 
         const pendencia = pendenciaDocinhos(regras, escolhaAtual());
         let status = pendencia ?? '';
-        if (!pendencia && cores.length > 1) {
-            status = `Forminhas: ${juntarComE(cores)} · a divisão é combinada pelo WhatsApp`;
+        if (!pendencia && opcionais.length > 0) {
+            status = 'Escreva o tema e as cores da festa na observação';
         }
         painel.querySelector('[data-status]')!.textContent = status;
         painel.querySelector('[data-total]')!.textContent = total
-            ? formatarReais(total * precoUnidade)
+            ? formatarReais(valorDocinhosCentavos(regras, escolhaAtual()))
             : '';
         botaoAdicionar.disabled = pendencia !== null;
     }
@@ -165,16 +157,16 @@ export function abrirMontadorDocinho(
         });
     });
 
-    for (const caixa of caixasCores) {
+    for (const caixa of caixasOpcionais) {
         caixa.addEventListener('change', () => {
-            // Mantém as cores na ordem da lista do cardápio
-            cores = caixasCores.filter((c) => c.checked).map((c) => c.value);
+            // Mantém os opcionais na ordem do cardápio
+            opcionais = caixasOpcionais.filter((c) => c.checked).map((c) => c.value);
             atualizar();
         });
     }
 
     botaoAdicionar.addEventListener('click', () => {
-        carrinho.adicionar(montarItemDocinhos(categoria, regras, escolhaAtual(), novoId()));
+        carrinho.adicionar(montarItemDocinhos(regras, escolhaAtual(), novoId()));
         painel.close();
         avisar('Adicionado ao pedido');
     });

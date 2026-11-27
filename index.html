@@ -19,27 +19,6 @@
         />
     </head>
     <body>
-        <!-- 0. TELA DE ABERTURA (aparece sempre que a página é aberta ou recarregada) -->
-        <section class="abertura" id="abertura" aria-labelledby="abertura-titulo" hidden>
-            <div class="abertura__mancha abertura__mancha--1" aria-hidden="true"></div>
-            <div class="abertura__mancha abertura__mancha--2" aria-hidden="true"></div>
-
-            <img class="abertura__logo" src="/img/logo.png" alt="" width="104" height="104" />
-            <h2 class="abertura__titulo" id="abertura-titulo">
-                <span class="abertura__grande">Cardápio</span>
-                <span class="abertura__cursiva">encomendas</span>
-            </h2>
-
-            <div class="abertura__vitrine" id="abertura-vitrine"></div>
-
-            <div class="abertura__acoes">
-                <button type="button" class="botao botao--bloco" id="abertura-entrar">
-                    Ver cardápio
-                </button>
-                <p>Confeitaria artesanal · @docelicejp</p>
-            </div>
-        </section>
-
         <!-- 1. TOPO DA LOJA -->
         <header class="loja">
             <div class="loja__capa" aria-hidden="true"></div>
@@ -48,12 +27,6 @@
                 <img class="loja__logo" src="/img/logo.png" alt="" width="104" height="104" />
                 <h1 class="loja__nome" id="nome-loja">Docelice</h1>
                 <p class="loja__desc">Confeitaria artesanal · João Pessoa/PB</p>
-
-                <ul class="loja__chips" id="loja-chips">
-                    <li class="chip chip--destaque">
-                        Somente <span class="cursiva">encomendas</span>
-                    </li>
-                </ul>
 
                 <a class="loja__insta" id="link-instagram" href="#" target="_blank" rel="noopener">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -79,6 +52,18 @@
                     </svg>
                     <span>@instagram</span>
                 </a>
+                <a class="loja__insta" id="link-whatsapp" href="#" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span>(83) 99635-5213</span>
+                </a>
             </div>
         </header>
 
@@ -91,14 +76,8 @@
 
         <!-- 3. CARDÁPIO (preenchido pelo TypeScript a partir do cardapio.json) -->
         <main class="conteudo">
-            <section class="secao secao--destaques" aria-labelledby="titulo-destaques">
-                <h2 class="secao__titulo" id="titulo-destaques">Destaques</h2>
-                <div id="vitrine"></div>
-            </section>
-
             <section class="secao" id="secao-docinhos" aria-labelledby="titulo-docinhos">
                 <h2 class="secao__titulo" id="titulo-docinhos">Docinhos</h2>
-                <p class="secao__nota" id="nota-docinhos"></p>
                 <div class="lista" id="lista-docinhos">
                     <p class="carregando">Carregando cardápio…</p>
                 </div>
@@ -111,7 +90,7 @@
             </section>
 
             <section class="secao" id="secao-infos" aria-labelledby="titulo-infos">
-                <h2 class="secao__titulo" id="titulo-infos">Informações importantes</h2>
+                <h2 class="secao__titulo" id="titulo-infos">Informações</h2>
                 <ul class="infos" id="lista-infos"></ul>
                 <div class="contatos" id="contatos"></div>
             </section>
