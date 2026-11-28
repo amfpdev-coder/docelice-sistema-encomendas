@@ -17,7 +17,7 @@ interface LinhaProduto {
     precoHtml: string;
     chips: string[];
     imagem: string | null;
-    /** Identifica o produto: "docinhos" ou "torta" */
+    /** Identifica o produto: "docinhos", "torta" ou "unidade:bolo-vulcao" */
     produto: string;
 }
 
@@ -116,4 +116,31 @@ export function mostrarInfos(cardapio: Cardapio): void {
             <a class="botao" href="https://wa.me/${escapar(loja.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>
             <a class="botao botao--contorno" href="https://instagram.com/${escapar(loja.instagram)}" target="_blank" rel="noopener">Instagram</a>
         </div>`;
+}
+
+/** Produtos vendidos de 1 em 1: cada um vira um card na lista indicada em `secao`. */
+export function mostrarPorUnidade(cardapio: Cardapio): void {
+    for (const produto of cardapio.porUnidade) {
+        const lista = document.querySelector<HTMLElement>(produto.secao);
+        if (!lista) continue; // a seção ainda não existe na página
+
+        const menor = Math.min(...produto.sabores.map((sabor) => sabor.preco));
+        const precoVaria = produto.sabores.some((sabor) => sabor.preco !== menor);
+
+        lista.insertAdjacentHTML(
+            'beforeend',
+            linhaProduto({
+                titulo: produto.nome,
+                descricao: produto.descricao,
+                detalhe:
+                    produto.sabores.length > 1
+                        ? produto.sabores.map((sabor) => sabor.nome).join(' · ')
+                        : '',
+                precoHtml: `${precoVaria ? '<small>A partir de</small> ' : ''}${formatarReais(centavos(menor))}`,
+                chips: [],
+                imagem: produto.imagem,
+                produto: `unidade:${produto.id}`,
+            }),
+        );
+    }
 }

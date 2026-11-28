@@ -158,6 +158,32 @@
             }
         ]
     },
+    "porUnidade": [
+        {
+            "id": "bolo-vulcao",
+            "secao": "#lista-bolo-vulcao",
+            "nome": "Bolo vulcão",
+            "descricao": "Peso aproximado 1kg.",
+            "imagem": null,
+            "minimo": 1,
+            "sabores": [
+                { "nome": "Brigadeiro", "detalhe": "Massa de chocolate", "preco": 45 },
+                { "nome": "Dois amores", "detalhe": "Massa de baunilha", "preco": 45 },
+                { "nome": "Ninho com Nutella", "detalhe": "Massa de chocolate", "preco": 50 },
+                { "nome": "Brigadeiro com morango", "detalhe": "Massa de chocolate", "preco": 50 },
+                { "nome": "Ninho com morango", "detalhe": "Massa de baunilha", "preco": 50 }
+            ]
+        },
+        {
+            "id": "palha-italiana",
+            "secao": "#lista-sobremesas",
+            "nome": "Palha italiana",
+            "descricao": "",
+            "imagem": null,
+            "minimo": 1,
+            "sabores": [{ "nome": "Palha italiana", "detalhe": "", "preco": 7 }]
+        }
+    ],
     "infos": [
         {
             "titulo": "Pagamento",

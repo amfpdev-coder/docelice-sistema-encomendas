@@ -15,8 +15,15 @@ import { ativarReservaDeImagens } from './cardapio/imagens';
 import { configurarFechamento } from './cardapio/montador-comum';
 import { abrirMontadorDocinho } from './cardapio/montador-docinho';
 import { abrirMontadorTorta } from './cardapio/montador-torta';
+import { abrirMontadorPorUnidade } from './cardapio/montador-unidades';
 import { configurarNavegacao } from './cardapio/navegacao';
-import { mostrarDocinhos, mostrarInfos, mostrarLoja, mostrarTortas } from './cardapio/pagina';
+import {
+    mostrarDocinhos,
+    mostrarInfos,
+    mostrarLoja,
+    mostrarPorUnidade,
+    mostrarTortas,
+} from './cardapio/pagina';
 import { abrirSacola } from './cardapio/sacola';
 import { Carrinho } from './dominio/carrinho';
 import { carregarCardapio } from './servicos/carregar-cardapio';
@@ -37,6 +44,7 @@ try {
     mostrarLoja(cardapio);
     mostrarDocinhos(cardapio);
     mostrarTortas(cardapio);
+    mostrarPorUnidade(cardapio);
     mostrarInfos(cardapio);
     ligarBarra(carrinho, cardapio);
 
@@ -47,6 +55,10 @@ try {
         const produto = alvo.closest<HTMLElement>('[data-produto]')?.dataset.produto;
         if (produto === 'torta') abrirMontadorTorta(montador, cardapio, carrinho);
         else if (produto === 'docinhos') abrirMontadorDocinho(montador, cardapio, carrinho);
+        else if (produto?.startsWith('unidade:')) {
+            const item = cardapio.porUnidade.find((p) => `unidade:${p.id}` === produto);
+            if (item) abrirMontadorPorUnidade(montador, item, carrinho);
+        }
 
         if (alvo.closest('#barra-carrinho')) abrirSacola(sacola, cardapio, carrinho);
     });

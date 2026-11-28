@@ -73,12 +73,32 @@ const TortasSchema = z.object({
     acabamentos: z.array(z.object({ nome: textoObrigatorio, acrescimo: z.number().min(0) })).min(1),
 });
 
+const SaborPorUnidadeSchema = z.object({
+    nome: textoObrigatorio,
+    /** Linha pequena embaixo do nome, ex.: "Massa de chocolate". Pode ficar vazia. */
+    detalhe: z.string(),
+    preco: precoEmReais,
+});
+
+/** Produto vendido de 1 em 1, como o bolo vulcão e a palha italiana. */
+const ProdutoPorUnidadeSchema = z.object({
+    id: textoObrigatorio,
+    /** Onde o card aparece na página, ex.: "#lista-bolo-vulcao" */
+    secao: z.string().regex(/^#[a-z0-9-]+$/, 'use o formato #nome-da-lista'),
+    nome: textoObrigatorio,
+    descricao: z.string(),
+    imagem: z.string().nullable(),
+    minimo: z.number().int().positive(),
+    sabores: z.array(SaborPorUnidadeSchema).min(1),
+});
+
 const InfoSchema = z.object({ titulo: textoObrigatorio, texto: textoObrigatorio });
 
 export const CardapioSchema = z.object({
     loja: LojaSchema,
     docinhos: DocinhosSchema,
     tortas: TortasSchema,
+    porUnidade: z.array(ProdutoPorUnidadeSchema),
     infos: z.array(InfoSchema),
 });
 
@@ -86,6 +106,7 @@ export const CardapioSchema = z.object({
 export type Cardapio = z.infer<typeof CardapioSchema>;
 export type SaborDocinho = z.infer<typeof SaborDocinhoSchema>;
 export type TamanhoTorta = z.infer<typeof TamanhoTortaSchema>;
+export type ProdutoPorUnidade = z.infer<typeof ProdutoPorUnidadeSchema>;
 
 /** Valida dados desconhecidos e devolve o cardápio tipado, ou lança um erro legível. */
 export function validarCardapio(dados: unknown): Cardapio {
