@@ -113,7 +113,7 @@ export function mostrarInfos(cardapio: Cardapio): void {
         <p class="contatos__titulo">Ficou com dúvida?</p>
         <p class="contatos__linha">Chama a gente nas nossas redes.</p>
         <div class="contatos__botoes">
-            <a class="botao" href="https://wa.me/${escapar(loja.whatsapp)}" target="_blank" rel="noopener">WhatsApp da Docelice</a>
+            <a class="botao" href="https://wa.me/${escapar(loja.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>
             <a class="botao botao--contorno" href="https://instagram.com/${escapar(loja.instagram)}" target="_blank" rel="noopener">Instagram</a>
         </div>`;
 }
