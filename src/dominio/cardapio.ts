@@ -54,24 +54,67 @@ const DocinhosSchema = z
 const TamanhoTortaSchema = z.object({
     id: textoObrigatorio,
     nome: textoObrigatorio,
-    rendimento: textoObrigatorio,
-    /** null = preço "a confirmar" */
-    precoTradicional: precoEmReais.nullable(),
-    precoEspecial: precoEmReais.nullable(),
+    /** Quantas pessoas serve, no máximo: aparece como "Serve até 20 pessoas" */
+    serveAte: z.number().int().positive(),
+    /** Preço base do aro (o "a partir de"), em reais */
+    preco: precoEmReais,
+    /** Somado por recheio com acréscimo, neste aro. Ex.: aro 20 = 15 */
+    acrescimoRecheio: z.number().min(0),
 });
 
-const TortasSchema = z.object({
+const AcabamentoTortaSchema = z.object({
     nome: textoObrigatorio,
-    descricao: z.string(),
-    imagem: z.string().nullable(),
-    quantidadeRecheios: z.number().int().positive(),
-    regraPrecoMisto: z.enum(['especial', 'tradicional']),
-    tamanhos: z.array(TamanhoTortaSchema).min(1),
-    massas: z.array(textoObrigatorio).min(1),
-    recheiosTradicionais: z.array(textoObrigatorio),
-    recheiosEspeciais: z.array(textoObrigatorio),
-    acabamentos: z.array(z.object({ nome: textoObrigatorio, acrescimo: z.number().min(0) })).min(1),
+    acrescimo: z.number().min(0),
+    /** Ids dos aros em que esta opção não aparece. Ex.: ["aro14"] */
+    bloqueadoEm: z.array(textoObrigatorio),
 });
+
+const RecheioTortaSchema = z.object({
+    nome: textoObrigatorio,
+    /** true = soma o acréscimo do aro (sem chamar de "especial" no site) */
+    adicional: z.boolean(),
+});
+
+const OpcionalTortaSchema = z.object({
+    nome: textoObrigatorio,
+    /** null = "valor a combinar" (ainda sem preço definido) */
+    preco: precoEmReais.nullable(),
+});
+
+const TortasSchema = z
+    .object({
+        nome: textoObrigatorio,
+        descricao: z.string(),
+        imagem: z.string().nullable(),
+        quantidadeRecheios: z.number().int().positive(),
+        tamanhos: z.array(TamanhoTortaSchema).min(1),
+        acabamentos: z.array(AcabamentoTortaSchema).min(1),
+        massas: z.array(textoObrigatorio).min(1),
+        recheios: z.array(RecheioTortaSchema).min(1),
+        opcionais: z.array(OpcionalTortaSchema),
+    })
+    .refine(
+        (t) =>
+            t.acabamentos.every((acabamento) =>
+                acabamento.bloqueadoEm.every((id) =>
+                    t.tamanhos.some((tamanho) => tamanho.id === id),
+                ),
+            ),
+        {
+            message: 'bloqueadoEm usa um aro que não existe (use o id, ex.: "aro14")',
+            path: ['acabamentos'],
+        },
+    )
+    .refine(
+        (t) =>
+            t.tamanhos.every((tamanho) =>
+                t.acabamentos.some((acabamento) => !acabamento.bloqueadoEm.includes(tamanho.id)),
+            ),
+        {
+            message: 'todo aro precisa de pelo menos um acabamento disponível',
+            path: ['acabamentos'],
+        },
+    );
 
 const SaborPorUnidadeSchema = z.object({
     nome: textoObrigatorio,

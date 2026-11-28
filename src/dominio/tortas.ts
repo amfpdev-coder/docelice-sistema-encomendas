@@ -1,97 +1,135 @@
-/** Regras das tortas: preço mínimo, tipo (tradicional/especial) e montagem do item. */
-import type { Cardapio } from './cardapio';
+/**
+ * Regras das tortas.
+ * Preço de uma torta = base do aro + acabamento + acréscimo de cada recheio adicional + opcionais.
+ */
+import type { Cardapio, TamanhoTorta } from './cardapio';
 import { centavos } from './dinheiro';
 import type { ItemPedido } from './pedido';
+import { juntarComE } from './texto';
 
 type Tortas = Cardapio['tortas'];
-
-export type TipoTorta = 'tradicional' | 'especial';
 
 /** O que a cliente escolheu no montador de torta. */
 export interface EscolhaTorta {
     tamanhoId: string | null;
+    acabamento: string | null;
     massa: string | null;
     recheios: readonly string[];
-    acabamento: string | null;
+    opcionais: readonly string[];
     observacao: string;
+    /** Quantas tortas iguais (1 ou mais) */
+    quantidade: number;
+}
+
+/** Menor preço base entre os aros: o "a partir de" do card, em reais. */
+export function precoMinimoTortas(tortas: Tortas): number {
+    return Math.min(...tortas.tamanhos.map((tamanho) => tamanho.preco));
+}
+
+export function buscarTamanho(tortas: Tortas, id: string | null): TamanhoTorta | undefined {
+    return tortas.tamanhos.find((tamanho) => tamanho.id === id);
+}
+
+/** O acabamento pode ser escolhido neste aro? Sem aro escolhido, todos aparecem. */
+export function acabamentoDisponivel(
+    tortas: Tortas,
+    nome: string,
+    tamanhoId: string | null,
+): boolean {
+    const acabamento = tortas.acabamentos.find((a) => a.nome === nome);
+    if (!acabamento) return false;
+    return tamanhoId === null || !acabamento.bloqueadoEm.includes(tamanhoId);
+}
+
+/** O recheio soma o acréscimo do aro? */
+export function recheioAdicional(tortas: Tortas, nome: string): boolean {
+    return tortas.recheios.some((recheio) => recheio.nome === nome && recheio.adicional);
 }
 
 /**
- * Menor preço tradicional entre os tamanhos com preço definido, em reais.
- * Tamanhos "a confirmar" (preço null) ficam de fora. Se nenhum tiver preço, devolve null.
+ * Preço de UMA torta, em centavos. Opcionais ainda sem preço ("a combinar") não entram.
+ * `null` enquanto não há aro escolhido.
  */
-export function precoMinimoTortas(tortas: Tortas): number | null {
-    const precos = tortas.tamanhos
-        .map((tamanho) => tamanho.precoTradicional)
-        .filter((preco): preco is number => preco !== null);
-
-    return precos.length > 0 ? Math.min(...precos) : null;
-}
-
-/**
- * Tradicional ou especial?
- * - todos os recheios especiais → especial
- * - nenhum especial → tradicional
- * - misturado (1 de cada) → segue a regra do cardápio (regraPrecoMisto)
- */
-export function tipoTorta(tortas: Tortas, recheios: readonly string[]): TipoTorta {
-    const especiais = recheios.filter((r) => tortas.recheiosEspeciais.includes(r)).length;
-    if (especiais === 0) return 'tradicional';
-    if (especiais === recheios.length) return 'especial';
-    return tortas.regraPrecoMisto;
-}
-
-/**
- * Preço da torta em centavos, com o acréscimo do acabamento.
- * `null` quando ainda não há tamanho escolhido ou quando o tamanho está "a confirmar".
- */
-export function precoTortaCentavos(tortas: Tortas, escolha: EscolhaTorta): number | null {
-    const tamanho = tortas.tamanhos.find((t) => t.id === escolha.tamanhoId);
+export function precoUnitarioCentavos(tortas: Tortas, escolha: EscolhaTorta): number | null {
+    const tamanho = buscarTamanho(tortas, escolha.tamanhoId);
     if (!tamanho) return null;
 
-    const tipo = tipoTorta(tortas, escolha.recheios);
-    const base = tipo === 'especial' ? tamanho.precoEspecial : tamanho.precoTradicional;
-    if (base === null) return null;
-
     const acabamento = tortas.acabamentos.find((a) => a.nome === escolha.acabamento);
-    return centavos(base) + centavos(acabamento?.acrescimo ?? 0);
+    const recheiosComAcrescimo = escolha.recheios.filter((r) => recheioAdicional(tortas, r)).length;
+    const opcionais = tortas.opcionais
+        .filter((opcional) => escolha.opcionais.includes(opcional.nome))
+        .reduce(
+            (soma, opcional) => soma + (opcional.preco === null ? 0 : centavos(opcional.preco)),
+            0,
+        );
+
+    return (
+        centavos(tamanho.preco) +
+        centavos(acabamento?.acrescimo ?? 0) +
+        recheiosComAcrescimo * centavos(tamanho.acrescimoRecheio) +
+        opcionais
+    );
 }
 
-/** O que ainda falta escolher: ["tamanho", "massa", "2 recheios", "acabamento"]. Vazio = pronto. */
+/** Preço de todas as tortas iguais (preço de uma × quantidade), em centavos. */
+export function precoTortaCentavos(tortas: Tortas, escolha: EscolhaTorta): number | null {
+    const unitario = precoUnitarioCentavos(tortas, escolha);
+    return unitario === null ? null : unitario * escolha.quantidade;
+}
+
+/** Algum opcional marcado ainda está sem preço? */
+export function temOpcionalACombinar(tortas: Tortas, escolha: EscolhaTorta): boolean {
+    return tortas.opcionais.some(
+        (opcional) => opcional.preco === null && escolha.opcionais.includes(opcional.nome),
+    );
+}
+
+/** O que ainda falta escolher, na ordem da tela. Vazio = pronto. */
 export function pendenciasTorta(tortas: Tortas, escolha: EscolhaTorta): string[] {
     const falta: string[] = [];
     if (!escolha.tamanhoId) falta.push('tamanho');
+
+    const acabamentoOk =
+        escolha.acabamento !== null &&
+        acabamentoDisponivel(tortas, escolha.acabamento, escolha.tamanhoId);
+    if (!acabamentoOk) falta.push('acabamento');
+
     if (!escolha.massa) falta.push('massa');
 
     const restam = tortas.quantidadeRecheios - escolha.recheios.length;
     if (restam > 0) falta.push(restam === 1 ? '1 recheio' : `${restam} recheios`);
-
-    if (!escolha.acabamento) falta.push('acabamento');
     return falta;
 }
 
 /** Monta o item do pedido. Só deve ser chamado quando não há pendências. */
 export function montarItemTorta(tortas: Tortas, escolha: EscolhaTorta, id: string): ItemPedido {
     const falta = pendenciasTorta(tortas, escolha);
-    const tamanho = tortas.tamanhos.find((t) => t.id === escolha.tamanhoId);
+    const tamanho = buscarTamanho(tortas, escolha.tamanhoId);
     if (falta.length > 0 || !tamanho) {
         throw new Error(`Falta escolher: ${falta.join(', ')}`);
     }
 
     const detalhes = [
-        /confirmar/i.test(tamanho.rendimento)
-            ? 'Rendimento a confirmar'
-            : `Serve: ${tamanho.rendimento}`,
-        `Massa: ${escolha.massa ?? ''}`,
-        `Recheios: ${escolha.recheios.join(' e ')}`,
+        `Serve até ${tamanho.serveAte} pessoas`,
         `Acabamento: ${escolha.acabamento ?? ''}`,
+        `Massa: ${escolha.massa ?? ''}`,
+        `Recheios: ${juntarComE(escolha.recheios)}`,
     ];
+
+    const opcionais = tortas.opcionais
+        .filter((opcional) => escolha.opcionais.includes(opcional.nome))
+        .map((opcional) =>
+            opcional.preco === null ? `${opcional.nome} (valor a combinar)` : opcional.nome,
+        );
+    if (opcionais.length > 0) detalhes.push(`Opcionais: ${juntarComE(opcionais)}`);
+
     const observacao = escolha.observacao.trim();
     if (observacao) detalhes.push(`Obs.: ${observacao}`);
 
+    const nome = `${tortas.nome} ${tamanho.nome}`;
     return {
         id,
-        titulo: `Torta ${tamanho.nome} · ${tipoTorta(tortas, escolha.recheios)}`,
+        titulo: escolha.quantidade > 1 ? `${escolha.quantidade}× ${nome}` : nome,
         detalhes,
         valorCentavos: precoTortaCentavos(tortas, escolha),
     };

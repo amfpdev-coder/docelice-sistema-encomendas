@@ -83,11 +83,8 @@ export function mostrarTortas(cardapio: Cardapio): void {
         detalhe: `${tortas.tamanhos.map((t) => t.nome).join(' · ')} · massa ${tortas.massas
             .join(' ou ')
             .toLowerCase()}`,
-        precoHtml:
-            minimo === null
-                ? 'Preço a confirmar'
-                : `<small>A partir de</small> ${formatarReais(centavos(minimo))}`,
-        chips: [`${tortas.quantidadeRecheios} recheios`],
+        precoHtml: `<small>A partir de</small> ${formatarReais(centavos(minimo))}`,
+        chips: [],
         imagem: tortas.imagem,
         produto: 'torta',
     });

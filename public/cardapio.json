@@ -96,66 +96,63 @@
         ]
     },
     "tortas": {
-        "nome": "Tortas",
-        "descricao": "Naked cake ou chantininho. Monte do seu jeito: tamanho, massa, 2 recheios e acabamento.",
+        "nome": "Torta",
+        "descricao": "Escolha o tamanho, o acabamento, massa e os dois recheios.",
         "imagem": null,
         "quantidadeRecheios": 2,
-        "regraPrecoMisto": "especial",
         "tamanhos": [
             {
                 "id": "aro14",
                 "nome": "Aro 14",
-                "rendimento": "8 a 10 pessoas",
-                "precoTradicional": 90,
-                "precoEspecial": 100
+                "serveAte": 10,
+                "preco": 90,
+                "acrescimoRecheio": 10
             },
             {
                 "id": "aro20",
                 "nome": "Aro 20",
-                "rendimento": "15 a 20 pessoas",
-                "precoTradicional": 170,
-                "precoEspecial": 185
+                "serveAte": 20,
+                "preco": 180,
+                "acrescimoRecheio": 15
             },
             {
                 "id": "aro25",
                 "nome": "Aro 25",
-                "rendimento": "25 a 30 pessoas",
-                "precoTradicional": 250,
-                "precoEspecial": 270
+                "serveAte": 30,
+                "preco": 270,
+                "acrescimoRecheio": 20
             },
             {
                 "id": "aro30",
                 "nome": "Aro 30",
-                "rendimento": "a confirmar",
-                "precoTradicional": null,
-                "precoEspecial": null
+                "serveAte": 45,
+                "preco": 360,
+                "acrescimoRecheio": 25
             }
-        ],
-        "massas": ["Baunilha", "Chocolate"],
-        "recheiosTradicionais": [
-            "Brigadeiro",
-            "Ninho",
-            "Dois amores",
-            "Prestígio",
-            "Paçoca com brigadeiro"
-        ],
-        "recheiosEspeciais": [
-            "Brigadeiro com maracujá",
-            "Brigadeiro com morango",
-            "Ninho com morango",
-            "Ninho com nutella",
-            "Abacaxi com coco",
-            "Surpresa de uva"
         ],
         "acabamentos": [
-            {
-                "nome": "Naked cake",
-                "acrescimo": 0
-            },
-            {
-                "nome": "Chantininho",
-                "acrescimo": 0
-            }
+            { "nome": "Acetato", "acrescimo": 0, "bloqueadoEm": [] },
+            { "nome": "Chantininho", "acrescimo": 15, "bloqueadoEm": ["aro14"] }
+        ],
+        "massas": ["Baunilha", "Chocolate"],
+        "recheios": [
+            { "nome": "Brigadeiro", "adicional": false },
+            { "nome": "Ninho", "adicional": false },
+            { "nome": "Beijinho", "adicional": false },
+            { "nome": "Paçoca", "adicional": false },
+            { "nome": "Café", "adicional": false },
+            { "nome": "Maracujá", "adicional": true },
+            { "nome": "Mousse de ninho com morango", "adicional": true },
+            { "nome": "Ninho com Nutella", "adicional": true },
+            { "nome": "Mousse de ninho com abacaxi", "adicional": true },
+            { "nome": "Surpresa de uva", "adicional": true },
+            { "nome": "Mousse de doce de leite", "adicional": true },
+            { "nome": "Mousse de ninho crocante", "adicional": true }
+        ],
+        "opcionais": [
+            { "nome": "Vela", "preco": null },
+            { "nome": "Topo simples", "preco": null },
+            { "nome": "Topo personalizado", "preco": null }
         ]
     },
     "porUnidade": [

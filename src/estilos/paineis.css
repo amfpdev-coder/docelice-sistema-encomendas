@@ -218,6 +218,17 @@ body:has(dialog[open]) {
     display: none;
 }
 
+/* Linha do rodapé: quantidade (quando tem) + botão Adicionar, como no iFood */
+.sheet__acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sheet__acoes .botao--adicionar {
+    flex: 1;
+}
+
 .fechar {
     width: var(--toque);
     height: var(--toque);
