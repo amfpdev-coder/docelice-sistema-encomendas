@@ -1,7 +1,9 @@
 /**
  * Abas fixas que acompanham a rolagem.
  * A aba ativa é a da última seção cujo título já passou logo abaixo das abas.
+ * A barra de abas desliza sozinha para a aba ativa ficar à vista, como no iFood.
  */
+import { movimentoReduzido } from '../servicos/navegador';
 import { elemento } from './dom';
 
 export function configurarNavegacao(): void {
@@ -11,12 +13,29 @@ export function configurarNavegacao(): void {
         .filter((secao): secao is HTMLElement => secao !== null);
     const barraAbas = elemento('.abas');
 
+    /** Desliza a barra de abas para a aba ficar no meio da tela. */
+    function mostrarAba(aba: HTMLAnchorElement): void {
+        barraAbas.scrollTo({
+            left: aba.offsetLeft - (barraAbas.clientWidth - aba.offsetWidth) / 2,
+            behavior: movimentoReduzido() ? 'auto' : 'smooth',
+        });
+    }
+
+    let ativaAtual = '';
+
     function ativar(id: string): void {
+        if (id === ativaAtual) return; // a aba não mudou: não mexe na barra
+        ativaAtual = id;
+
         for (const aba of abas) {
             const ativa = aba.hash === `#${id}`;
             aba.classList.toggle('ativa', ativa);
-            if (ativa) aba.setAttribute('aria-current', 'true');
-            else aba.removeAttribute('aria-current');
+            if (ativa) {
+                aba.setAttribute('aria-current', 'true');
+                mostrarAba(aba);
+            } else {
+                aba.removeAttribute('aria-current');
+            }
         }
     }
 
