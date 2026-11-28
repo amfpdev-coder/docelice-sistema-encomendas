@@ -1,4 +1,5 @@
 /** A mensagem do pedido que chega no WhatsApp da Docelice. */
+import { formatarTelefone } from './telefone';
 import type { Cardapio } from './cardapio';
 import { dataPorExtenso } from './datas';
 import { formatarReais } from './dinheiro';
@@ -8,6 +9,8 @@ type Loja = Cardapio['loja'];
 
 export interface DadosRetirada {
     nome: string;
+    /** Só os números, com DDD: "83999998888" */
+    telefone: string;
     /** "2026-11-21" */
     data: string;
     /** "15:00" */
@@ -21,15 +24,17 @@ export function montarMensagem(
     loja: Loja,
     itens: readonly ItemPedido[],
     retirada: DadosRetirada,
+    numero: string,
 ): string {
     const totais = calcularTotais(itens, loja.sinalPercentual);
     const valor = (item: ItemPedido) =>
         item.valorCentavos === null ? 'a confirmar' : formatarReais(item.valorCentavos);
 
     const linhas = [
-        `*Novo pedido · ${loja.nome}*`,
+        `*Novo pedido ${numero} · ${loja.nome}*`,
         '',
         `*Cliente:* ${retirada.nome.trim()}`,
+        `*Telefone:* ${formatarTelefone(retirada.telefone)}`,
         `*Retirada:* ${dataPorExtenso(retirada.data)} às ${retirada.horario}`,
         '',
         '*Itens*',

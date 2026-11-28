@@ -20,16 +20,17 @@ const aro30: ItemPedido = {
     detalhes: ['Massa: Baunilha'],
     valorCentavos: null,
 };
-const retirada = { nome: ' Maria ', data: '2026-11-21', horario: '15:00' };
+const retirada = { nome: ' Maria ', telefone: '83999998888', data: '2026-11-21', horario: '15:00' };
 
 describe('montarMensagem', () => {
     it('organiza cliente, retirada, itens e totais', () => {
-        const texto = montarMensagem(loja, [docinhos], retirada);
+        const texto = montarMensagem(loja, [docinhos], retirada, '#DL-1121-K7Q');
         expect(texto).toBe(
             [
-                '*Novo pedido · Docelice*',
+                '*Novo pedido #DL-1121-K7Q · Docelice*',
                 '',
                 '*Cliente:* Maria',
+                '*Telefone:* (83) 99999-8888',
                 '*Retirada:* sábado, 21/11/2026 às 15:00',
                 '',
                 '*Itens*',
@@ -47,7 +48,7 @@ describe('montarMensagem', () => {
     });
 
     it('avisa quando há item com valor a confirmar', () => {
-        const texto = montarMensagem(loja, [docinhos, aro30], retirada);
+        const texto = montarMensagem(loja, [docinhos, aro30], retirada, '#DL-1121-K7Q');
         expect(texto).toContain('Valor: a confirmar');
         expect(texto).toContain('+ item a confirmar');
         expect(texto).toContain('_Tem item com valor a confirmar. Combinamos por aqui._');

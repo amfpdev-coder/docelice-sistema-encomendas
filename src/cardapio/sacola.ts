@@ -1,4 +1,6 @@
 /** Etapa 10.5: "Seu pedido" (sacola), retirada e envio pelo WhatsApp. */
+import { gerarNumeroPedido } from '../dominio/numero-pedido';
+import { formatarTelefone, somenteNumeros, telefoneValido } from '../dominio/telefone';
 import type { Carrinho } from '../dominio/carrinho';
 import type { Cardapio } from '../dominio/cardapio';
 import { dataISO, dataMinimaRetirada, dataPorExtenso } from '../dominio/datas';
@@ -11,19 +13,28 @@ import { abrirPainel } from './montador-comum';
 
 const CHAVE_CLIENTE = 'docelice:cliente';
 
-function lerNomeSalvo(): string {
+interface ClienteSalvo {
+    nome: string;
+    telefone: string;
+}
+
+function lerClienteSalvo(): ClienteSalvo {
     try {
-        return window.localStorage.getItem(CHAVE_CLIENTE) ?? '';
+        const salvo = window.localStorage.getItem(CHAVE_CLIENTE) ?? '';
+        // Versão antiga do site guardava só o nome, sem as chaves { }
+        if (!salvo.startsWith('{')) return { nome: salvo, telefone: '' };
+        const dados = JSON.parse(salvo) as Partial<ClienteSalvo>;
+        return { nome: dados.nome ?? '', telefone: dados.telefone ?? '' };
     } catch {
-        return '';
+        return { nome: '', telefone: '' };
     }
 }
 
-function salvarNome(nome: string): void {
+function salvarCliente(cliente: ClienteSalvo): void {
     try {
-        window.localStorage.setItem(CHAVE_CLIENTE, nome);
+        window.localStorage.setItem(CHAVE_CLIENTE, JSON.stringify(cliente));
     } catch {
-        // sem armazenamento: só não lembra o nome na próxima visita
+        // sem armazenamento: só não lembra os dados na próxima visita
     }
 }
 
@@ -35,6 +46,7 @@ export function abrirSacola(painel: HTMLDialogElement, cardapio: Cardapio, carri
     const { loja } = cardapio;
     const minima = dataMinimaRetirada(new Date(), loja.antecedenciaMinimaDias);
     const { inicio, fim } = loja.horarioRetirada;
+    const cliente = lerClienteSalvo();
 
     painel.innerHTML = `
         <header class="sheet__cabeca">
@@ -59,7 +71,11 @@ export function abrirSacola(painel: HTMLDialogElement, cardapio: Cardapio, carri
                 <h3 class="bloco__titulo">Retirada</h3>
                 <label class="campo">
                     <span>Seu nome</span>
-                    <input type="text" name="nome" autocomplete="name" required value="${escapar(lerNomeSalvo())}" />
+                    <input type="text" name="nome" autocomplete="name" required value="${escapar(cliente.nome)}" />
+                </label>
+                <label class="campo">
+                    <span>Seu WhatsApp</span>
+                    <input type="tel" name="telefone" autocomplete="tel" inputmode="tel" placeholder="(83) 99999-9999" required value="${escapar(cliente.telefone ? formatarTelefone(cliente.telefone) : '')}" />
                 </label>
                 <div class="campos-linha">
                     <label class="campo">
@@ -87,6 +103,7 @@ export function abrirSacola(painel: HTMLDialogElement, cardapio: Cardapio, carri
 
             <div class="enviado" id="pedido-enviado" hidden>
                 <p><strong>Abrimos o WhatsApp com o seu pedido.</strong> É só enviar a mensagem por lá!</p>
+                <p class="campo__ajuda">Número do pedido: <strong id="numero-pedido"></strong></p>
                 <button type="button" class="botao botao--contorno" data-novo-pedido>Começar um novo pedido</button>
             </div>
         </div>
@@ -156,20 +173,33 @@ export function abrirSacola(painel: HTMLDialogElement, cardapio: Cardapio, carri
         painel.close();
     });
 
+    const campoTelefone = form.querySelector<HTMLInputElement>('input[name="telefone"]')!;
+    // Ao digitar de novo, some o aviso de telefone inválido
+    campoTelefone.addEventListener('input', () => campoTelefone.setCustomValidity(''));
+
     form.addEventListener('submit', (evento) => {
         evento.preventDefault();
+        campoTelefone.setCustomValidity(
+            telefoneValido(campoTelefone.value)
+                ? ''
+                : 'Digite o WhatsApp com DDD, ex.: (83) 99999-9999',
+        );
         if (!form.reportValidity()) return; // o navegador mostra o que falta preencher
 
         const dados = new FormData(form);
         const retirada = {
             nome: String(dados.get('nome') ?? '').trim(),
+            telefone: somenteNumeros(String(dados.get('telefone') ?? '')),
             data: String(dados.get('data') ?? ''),
             horario: String(dados.get('horario') ?? ''),
         };
-        salvarNome(retirada.nome);
+        salvarCliente({ nome: retirada.nome, telefone: retirada.telefone });
 
-        const mensagem = montarMensagem(loja, carrinho.lista(), retirada);
+        const numero = gerarNumeroPedido(new Date());
+        const mensagem = montarMensagem(loja, carrinho.lista(), retirada, numero);
         window.open(linkWhatsApp(loja.whatsapp, mensagem), '_blank');
+
+        painel.querySelector('#numero-pedido')!.textContent = numero;
         painel.querySelector<HTMLElement>('#pedido-enviado')!.hidden = false;
     });
 
