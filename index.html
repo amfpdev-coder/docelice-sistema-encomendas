@@ -3,13 +3,14 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-        <title>Docelice · Cardápio de Encomendas</title>
+        <title>Docelice Confeitaria</title>
         <meta
             name="description"
             content="Confeitaria artesanal em João Pessoa/PB. Monte sua encomenda de docinhos e tortas e envie pelo WhatsApp."
         />
-        <meta name="theme-color" content="#8A1A52" />
-        <link rel="icon" type="image/png" href="/img/logo.png" />
+        <meta name="theme-color" content="#8A1A52" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1B1116" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" type="image/svg+xml" href="/img/icone.svg" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +22,14 @@
     <body>
         <!-- 1. TOPO DA LOJA -->
         <header class="loja">
-            <div class="loja__capa" aria-hidden="true"></div>
+            <!-- Capa: rosa com bolhas que flutuam. Sobe e some ao rolar ou ao tocar nela -->
+            <div class="loja__capa" aria-hidden="true">
+                <span class="bolha"></span>
+                <span class="bolha"></span>
+                <span class="bolha"></span>
+                <span class="bolha"></span>
+                <span class="bolha"></span>
+            </div>
 
             <div class="loja__info">
                 <img class="loja__logo" src="/img/logo.png" alt="" width="104" height="104" />
@@ -67,41 +75,103 @@
             </div>
         </header>
 
-        <!-- 2. ABAS FIXAS (acompanham a rolagem) -->
-        <nav class="abas" aria-label="Seções do cardápio">
-            <a class="aba ativa" href="#secao-docinhos" aria-current="true">Docinhos</a>
-            <a class="aba" href="#secao-tortas">Tortas</a>
-            <a class="aba" href="#secao-bolo-vulcao">Bolo Vulcão</a>
-            <a class="aba" href="#secao-sobremesas">Sobremesas</a>
-            <a class="aba" href="#secao-infos">Infos</a>
+        <!-- 2. ABAS FIXAS (cada aba mostra uma categoria por vez) -->
+        <nav class="abas" role="tablist" aria-label="Categorias do cardápio">
+            <a
+                class="aba ativa"
+                href="#secao-docinhos"
+                role="tab"
+                aria-selected="true"
+                aria-controls="secao-docinhos"
+                >Docinhos</a
+            >
+            <a
+                class="aba"
+                href="#secao-torta"
+                role="tab"
+                aria-selected="false"
+                aria-controls="secao-torta"
+                >Torta</a
+            >
+            <a
+                class="aba"
+                href="#secao-bolo-vulcao"
+                role="tab"
+                aria-selected="false"
+                aria-controls="secao-bolo-vulcao"
+                >Bolo Vulcão</a
+            >
+            <a
+                class="aba"
+                href="#secao-sobremesas"
+                role="tab"
+                aria-selected="false"
+                aria-controls="secao-sobremesas"
+                >Sobremesas</a
+            >
+            <a
+                class="aba"
+                href="#secao-infos"
+                role="tab"
+                aria-selected="false"
+                aria-controls="secao-infos"
+                >Informações</a
+            >
         </nav>
 
         <!-- 3. CARDÁPIO (preenchido pelo TypeScript a partir do cardapio.json) -->
         <main class="conteudo">
-            <section class="secao" id="secao-docinhos" aria-labelledby="titulo-docinhos">
-                <h2 class="secao__titulo" id="titulo-docinhos">Docinhos</h2>
+            <section
+                class="secao secao--produto"
+                id="secao-docinhos"
+                role="tabpanel"
+                aria-labelledby="titulo-docinhos"
+            >
                 <div class="lista" id="lista-docinhos">
                     <p class="carregando">Carregando cardápio…</p>
                 </div>
             </section>
 
-            <section class="secao" id="secao-tortas" aria-labelledby="titulo-tortas">
-                <h2 class="secao__titulo" id="titulo-tortas">Tortas</h2>
-                <div class="lista" id="lista-tortas"></div>
+            <section
+                class="secao secao--produto"
+                id="secao-torta"
+                role="tabpanel"
+                aria-labelledby="titulo-torta"
+                hidden
+            >
+                <div class="lista" id="lista-torta"></div>
             </section>
 
-            <section class="secao" id="secao-bolo-vulcao" aria-labelledby="titulo-bolo-vulcao">
-                <h2 class="secao__titulo" id="titulo-bolo-vulcao">Bolo Vulcão</h2>
+            <section
+                class="secao secao--produto"
+                id="secao-bolo-vulcao"
+                role="tabpanel"
+                aria-labelledby="titulo-bolo-vulcao"
+                hidden
+            >
                 <div class="lista" id="lista-bolo-vulcao"></div>
             </section>
 
-            <section class="secao" id="secao-sobremesas" aria-labelledby="titulo-sobremesas">
-                <h2 class="secao__titulo" id="titulo-sobremesas">Sobremesas</h2>
+            <section
+                class="secao secao--produto"
+                id="secao-sobremesas"
+                role="tabpanel"
+                aria-labelledby="titulo-sobremesas"
+                hidden
+            >
                 <div class="lista" id="lista-sobremesas"></div>
             </section>
 
-            <section class="secao" id="secao-infos" aria-labelledby="titulo-infos">
-                <h2 class="secao__titulo" id="titulo-infos">Informações</h2>
+            <section
+                class="secao"
+                id="secao-infos"
+                role="tabpanel"
+                aria-labelledby="titulo-infos"
+                hidden
+            >
+                <h2 class="secao__titulo secao__titulo--categoria" id="titulo-infos">
+                    Informações
+                </h2>
                 <ul class="infos" id="lista-infos"></ul>
                 <div class="contatos" id="contatos"></div>
             </section>
@@ -139,8 +209,7 @@
             </button>
         </div>
 
-        <!-- 6. PAINÉIS: montador de produto e "Seu pedido" (o TypeScript monta o conteúdo) -->
-        <dialog class="sheet" id="montador" aria-labelledby="montador-titulo"></dialog>
+        <!-- 6. PAINEL "Seu pedido" e caixa de confirmação (o TypeScript monta o conteúdo) -->
         <dialog class="sheet" id="carrinho" aria-labelledby="carrinho-titulo"></dialog>
         <dialog class="confirmacao" id="confirmacao" aria-labelledby="confirmacao-texto"></dialog>
 

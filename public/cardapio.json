@@ -14,11 +14,11 @@
     "docinhos": {
         "nome": "Docinhos",
         "descricao": "Peso aproximado 18g. Pedido mínimo de 50 unidades. Variação de sabor a cada 25 unidades. Forminha padrão nas cores rosa e marrom.",
-        "imagem": null,
+        "imagem": "/img/docinhos.jpg",
         "peso": "18g",
         "minimoTotal": 50,
         "passo": 25,
-        "sugestaoObservacao": "Tema e cores da festa",
+        "sugestaoObservacao": "Ex.: chá de bebê, tema ursinho, tons de azul e bege",
         "sabores": [
             {
                 "nome": "Brigadeiro",
@@ -98,7 +98,7 @@
     "tortas": {
         "nome": "Torta",
         "descricao": "Escolha o tamanho, o acabamento, massa e os dois recheios.",
-        "imagem": null,
+        "imagem": "/img/torta.jpg",
         "quantidadeRecheios": 2,
         "tamanhos": [
             {
@@ -159,10 +159,11 @@
         {
             "id": "bolo-vulcao",
             "secao": "#lista-bolo-vulcao",
-            "nome": "Bolo vulcão",
+            "nome": "Bolo Vulcão",
             "descricao": "Peso aproximado 1kg.",
-            "imagem": null,
+            "imagem": "/img/bolo-vulcao.jpg",
             "minimo": 1,
+            "sugestaoObservacao": "Ex.: para o café da tarde com as amigas",
             "sabores": [
                 { "nome": "Brigadeiro", "detalhe": "Massa de chocolate", "preco": 45 },
                 { "nome": "Dois amores", "detalhe": "Massa de baunilha", "preco": 45 },
@@ -172,22 +173,26 @@
             ]
         },
         {
-            "id": "palha-italiana",
+            "id": "sobremesas",
             "secao": "#lista-sobremesas",
-            "nome": "Palha italiana",
+            "nome": "Sobremesas",
             "descricao": "",
-            "imagem": null,
+            "imagem": "/img/sobremesas.jpg",
             "minimo": 1,
-            "sabores": [{ "nome": "Palha italiana", "detalhe": "", "preco": 7 }]
+            "tituloEscolha": "Escolha as sobremesas",
+            "sugestaoObservacao": "Ex.: embaladas uma a uma para lembrancinha",
+            "sabores": [{ "nome": "Palha Italiana", "detalhe": "", "preco": 7 }]
         }
     ],
     "infos": [
         {
             "titulo": "Pagamento",
+            "icone": "pagamento",
             "texto": "50% no ato da encomenda e os outros 50% na entrega."
         },
         {
             "titulo": "Retirada",
+            "icone": "retirada",
             "texto": "Orientamos que a retirada de docinhos e tortas seja feita de carro."
         }
     ]

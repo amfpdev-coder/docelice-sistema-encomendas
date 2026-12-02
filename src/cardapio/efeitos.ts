@@ -1,62 +1,45 @@
 /**
- * Etapa 10.6: efeitos visuais.
- * - inclinação 3D das fotos, acompanhando o mouse ou o giroscópio do celular
+ * Efeitos visuais:
+ * - capa do topo que sobe e some ao rolar (ou ao tocar nela)
  * - itens entrando com movimento conforme a página rola
- * Tudo é desligado para quem pediu ao celular para reduzir movimento.
+ * Os movimentos são desligados para quem pediu ao celular para reduzir movimento.
+ * (A inclinação 3D das fotos foi tirada: as fotos ficam paradas.)
  */
 import { movimentoReduzido } from '../servicos/navegador';
 
-// ===== Inclinação 3D =====
+// ===== Capa do topo =====
 
-function inclinar(el: HTMLElement, x: number, y: number): void {
-    // x e y vão de -1 a 1
-    const MAX = 10; // graus
-    el.style.setProperty('--rx', `${(-y * MAX).toFixed(2)}deg`);
-    el.style.setProperty('--ry', `${(x * MAX).toFixed(2)}deg`);
-    el.style.setProperty('--tx', `${(x * -12).toFixed(1)}px`);
-    el.style.setProperty('--ty', `${(y * -12).toFixed(1)}px`);
-    el.style.setProperty('--bx', `${(50 + x * 40).toFixed(1)}%`);
-    el.style.setProperty('--by', `${(50 + y * 40).toFixed(1)}%`);
-}
+export function ativarCapa(): void {
+    const capa = document.querySelector<HTMLElement>('.loja__capa');
+    const info = document.querySelector<HTMLElement>('.loja__info');
+    if (!capa || !info) return;
 
-export function ativarInclinacao3D(): void {
-    if (movimentoReduzido()) return;
-
-    // PC: acompanha o mouse (funciona também nos montadores, criados depois)
-    document.addEventListener('pointermove', (evento) => {
-        if (evento.pointerType !== 'mouse') return;
-        const el = (evento.target as HTMLElement).closest<HTMLElement>('[data-tilt]');
-        if (!el) return;
-        const caixa = el.getBoundingClientRect();
-        inclinar(
-            el,
-            ((evento.clientX - caixa.left) / caixa.width) * 2 - 1,
-            ((evento.clientY - caixa.top) / caixa.height) * 2 - 1,
-        );
-    });
-    document.addEventListener('pointerout', (evento) => {
-        const el = (evento.target as HTMLElement).closest?.<HTMLElement>('[data-tilt]');
-        if (el && !el.contains(evento.relatedTarget as Node | null)) inclinar(el, 0, 0);
-    });
-
-    // Celular: acompanha a inclinação do aparelho (Android; no iPhone fica a flutuação suave)
-    let quadroPedido = false;
-    let ultimo = { x: 0, y: 0 };
-    window.addEventListener('deviceorientation', (evento) => {
-        if (evento.gamma === null || evento.beta === null) return;
-        ultimo = {
-            x: Math.max(-1, Math.min(1, evento.gamma / 25)),
-            y: Math.max(-1, Math.min(1, (evento.beta - 45) / 25)),
-        };
-        if (quadroPedido) return;
-        quadroPedido = true;
-        requestAnimationFrame(() => {
-            quadroPedido = false;
-            document
-                .querySelectorAll<HTMLElement>('[data-tilt]')
-                .forEach((el) => inclinar(el, ultimo.x, ultimo.y));
+    // Tocar na capa: a página sobe direto até o bloco branco com o logo
+    capa.addEventListener('click', () => {
+        window.scrollTo({
+            top: info.getBoundingClientRect().top + window.scrollY,
+            behavior: movimentoReduzido() ? 'auto' : 'smooth',
         });
     });
+
+    if (movimentoReduzido()) return;
+
+    // Ao rolar, passa a distância rolada para o CSS, que faz a capa descer devagar e sumir.
+    // requestAnimationFrame: no máximo uma vez por quadro, sem pesar a rolagem
+    let quadroPedido = false;
+    window.addEventListener(
+        'scroll',
+        () => {
+            if (quadroPedido) return;
+            quadroPedido = true;
+            requestAnimationFrame(() => {
+                quadroPedido = false;
+                const rolagem = Math.min(window.scrollY, capa.offsetHeight);
+                capa.style.setProperty('--rolagem', String(rolagem));
+            });
+        },
+        { passive: true },
+    );
 }
 
 // ===== Entrada ao rolar =====

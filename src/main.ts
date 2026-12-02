@@ -10,31 +10,24 @@ import './estilos/efeitos.css';
 
 import { ligarBarra } from './cardapio/barra';
 import { elemento } from './cardapio/dom';
-import { ativarInclinacao3D, ativarRevelar } from './cardapio/efeitos';
+import { ativarCapa, ativarRevelar } from './cardapio/efeitos';
 import { ativarReservaDeImagens } from './cardapio/imagens';
 import { configurarFechamento } from './cardapio/montador-comum';
-import { abrirMontadorDocinho } from './cardapio/montador-docinho';
-import { abrirMontadorTorta } from './cardapio/montador-torta';
-import { abrirMontadorPorUnidade } from './cardapio/montador-unidades';
+import { mostrarMontadorDocinho } from './cardapio/montador-docinho';
+import { mostrarMontadorTorta } from './cardapio/montador-torta';
+import { mostrarProdutosPorUnidade } from './cardapio/montador-unidades';
 import { configurarNavegacao } from './cardapio/navegacao';
-import {
-    mostrarDocinhos,
-    mostrarInfos,
-    mostrarLoja,
-    mostrarPorUnidade,
-    mostrarTortas,
-} from './cardapio/pagina';
+import { mostrarInfos, mostrarLoja } from './cardapio/pagina';
 import { abrirSacola } from './cardapio/sacola';
 import { Carrinho } from './dominio/carrinho';
 import { carregarCardapio } from './servicos/carregar-cardapio';
 import { armazenamentoDoNavegador } from './servicos/navegador';
 
 ativarReservaDeImagens();
+ativarCapa();
 configurarNavegacao();
 
-const montador = elemento<HTMLDialogElement>('#montador');
 const sacola = elemento<HTMLDialogElement>('#carrinho');
-configurarFechamento(montador);
 configurarFechamento(sacola);
 
 try {
@@ -42,28 +35,18 @@ try {
     const carrinho = new Carrinho(armazenamentoDoNavegador());
 
     mostrarLoja(cardapio);
-    mostrarDocinhos(cardapio);
-    mostrarTortas(cardapio);
-    mostrarPorUnidade(cardapio);
+    mostrarMontadorDocinho(elemento('#lista-docinhos'), cardapio, carrinho);
+    mostrarMontadorTorta(elemento('#lista-torta'), cardapio, carrinho);
+    mostrarProdutosPorUnidade(cardapio, carrinho);
     mostrarInfos(cardapio);
     ligarBarra(carrinho, cardapio);
 
-    // Um único "ouvinte" na página: funciona para todos os botões, inclusive os criados depois
+    // Barra "Ver pedido" abre a sacola
     document.addEventListener('click', (evento) => {
         const alvo = evento.target as HTMLElement;
-
-        const produto = alvo.closest<HTMLElement>('[data-produto]')?.dataset.produto;
-        if (produto === 'torta') abrirMontadorTorta(montador, cardapio, carrinho);
-        else if (produto === 'docinhos') abrirMontadorDocinho(montador, cardapio, carrinho);
-        else if (produto?.startsWith('unidade:')) {
-            const item = cardapio.porUnidade.find((p) => `unidade:${p.id}` === produto);
-            if (item) abrirMontadorPorUnidade(montador, item, carrinho);
-        }
-
         if (alvo.closest('#barra-carrinho')) abrirSacola(sacola, cardapio, carrinho);
     });
 
-    ativarInclinacao3D();
     ativarRevelar();
 } catch (erro) {
     console.error(erro);

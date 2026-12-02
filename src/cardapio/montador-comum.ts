@@ -6,17 +6,26 @@ import { escapar } from './dom';
 import { ICONE_DESCER } from './icones';
 import { imagem } from './imagens';
 
+/**
+ * Topo do produto: foto, nome, descrição e preço.
+ * No painel (padrão), tem o botão de fechar. Na página da categoria, recebe o id do título
+ * e fica sem o botão, porque não há nada para fechar.
+ */
 export function topoProduto(
     titulo: string,
     descricao: string,
     precoHtml: string,
     foto: string | null,
+    idTituloNaPagina?: string,
 ) {
+    const fechar = idTituloNaPagina
+        ? ''
+        : `<button type="button" class="fechar fechar--flutuante" data-fechar aria-label="Fechar">${ICONE_DESCER}</button>`;
     return `
-        <button type="button" class="fechar fechar--flutuante" data-fechar aria-label="Fechar">${ICONE_DESCER}</button>
-        <div class="produto-hero" data-tilt>${imagem(foto, 'produto-hero__foto')}</div>
+        ${fechar}
+        <div class="produto-hero">${imagem(foto, 'produto-hero__foto')}</div>
         <div class="produto-cabeca">
-            <h2 id="montador-titulo">${escapar(titulo)}</h2>
+            <h2 id="${idTituloNaPagina ?? 'montador-titulo'}">${escapar(titulo)}</h2>
             <p>${escapar(descricao)}</p>
             <p class="produto-cabeca__preco">${precoHtml}</p>
         </div>`;
@@ -33,15 +42,15 @@ export function cabecaGrupo(id: string, titulo: string, subtitulo: string, selo:
         </header>`;
 }
 
-export function grupoObservacao(sugestao: string) {
+export function grupoObservacao(sugestao: string, id = 'obs') {
     return `
         <section class="grupo">
             <header class="grupo__cabeca">
-                <div><h3><label for="obs">Alguma observação?</label></h3></div>
+                <div><h3><label for="${id}">Alguma observação?</label></h3></div>
                 <span class="contador" data-contador>0/140</span>
             </header>
             <div class="grupo__campo">
-                <textarea id="obs" name="obs" rows="3" maxlength="140" placeholder="${escapar(sugestao)}"></textarea>
+                <textarea id="${id}" name="obs" rows="3" maxlength="140" placeholder="${escapar(sugestao)}"></textarea>
             </div>
         </section>`;
 }
@@ -68,7 +77,7 @@ export function marcarSelo(painel: HTMLElement, id: string, completo: boolean, p
 
 /** Liga o contador "0/140" do campo de observação e devolve uma função que lê o texto. */
 export function ligarObservacao(painel: HTMLElement): () => string {
-    const campo = painel.querySelector<HTMLTextAreaElement>('#obs');
+    const campo = painel.querySelector<HTMLTextAreaElement>('textarea[name="obs"]');
     const contador = painel.querySelector<HTMLElement>('[data-contador]');
     campo?.addEventListener('input', () => {
         if (contador) contador.textContent = `${campo.value.length}/140`;

@@ -11,14 +11,110 @@
     background-color: var(--fundo);
 }
 
-/* Capa decorativa: rosa com pétalas, até a Docelice ter uma foto de capa */
+/*
+ * Capa: foto da Docelice com um véu rosa que muda de tom devagar e bolhas brancas flutuando.
+ * Ao rolar, ela desce mais devagar que a página e vai sumindo (--rolagem vem do efeitos.ts),
+ * e o bloco branco com o logo sobe por cima. Tocar na capa leva direto ao nome da loja.
+ */
 .loja__capa {
-    height: 150px;
-    background:
-        radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.7) 0 9%, transparent 10%),
-        radial-gradient(circle at 82% 70%, rgba(255, 255, 255, 0.35) 0 16%, transparent 17%),
-        radial-gradient(circle at 60% 15%, rgba(255, 255, 255, 0.45) 0 6%, transparent 7%),
-        linear-gradient(150deg, var(--rosa-claro) 0%, var(--rosa) 100%);
+    position: relative;
+    height: 170px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--rosa-claro) url('/img/capa.jpg') center / cover no-repeat;
+    transform: translateY(calc(var(--rolagem, 0) * 0.45px));
+    opacity: calc(1 - var(--rolagem, 0) / 190);
+}
+
+/* Véu rosa por cima da foto, mudando de tom devagar */
+.loja__capa::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(150deg, var(--rosa-claro) 0%, var(--rosa) 50%, #f4cbd4 100%);
+    background-size: 200% 200%;
+    opacity: 0.35;
+    animation: capa-tons 14s ease-in-out infinite alternate;
+}
+
+.bolha {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    animation: bolha-flutua ease-in-out infinite alternate;
+}
+
+.bolha:nth-child(1) {
+    top: 18%;
+    left: 8%;
+    width: 64px;
+    height: 64px;
+    animation-duration: 7s;
+}
+
+.bolha:nth-child(2) {
+    top: 52%;
+    left: 30%;
+    width: 26px;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.65);
+    animation-duration: 5s;
+    animation-delay: -2s;
+}
+
+.bolha:nth-child(3) {
+    top: 6%;
+    left: 56%;
+    width: 38px;
+    height: 38px;
+    animation-duration: 6s;
+    animation-delay: -4s;
+}
+
+.bolha:nth-child(4) {
+    top: 40%;
+    left: 74%;
+    width: 110px;
+    height: 110px;
+    background: rgba(255, 255, 255, 0.3);
+    animation-duration: 9s;
+    animation-delay: -1s;
+}
+
+.bolha:nth-child(5) {
+    top: 64%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.7);
+    animation-duration: 4.5s;
+    animation-delay: -3s;
+}
+
+@keyframes capa-tons {
+    from {
+        background-position: 0% 0%;
+    }
+    to {
+        background-position: 100% 100%;
+    }
+}
+
+@keyframes bolha-flutua {
+    from {
+        transform: translate(0, 10px) scale(0.95);
+    }
+    to {
+        transform: translate(6px, -14px) scale(1.05);
+    }
+}
+
+/* Quem pediu para reduzir movimento vê a capa parada, com as bolhas no lugar */
+@media (prefers-reduced-motion: reduce) {
+    .loja__capa::before,
+    .bolha {
+        animation: none !important;
+    }
 }
 
 .loja__info {
@@ -81,7 +177,7 @@
 
 .chip--destaque {
     background: var(--magenta);
-    color: #fff;
+    color: var(--sobre-magenta);
 }
 
 .chip--destaque .cursiva {
@@ -127,7 +223,7 @@
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-    background: rgba(255, 255, 255, 0.94);
+    background: color-mix(in srgb, var(--fundo) 94%, transparent);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     box-shadow: 0 1px 0 var(--divisor);
@@ -196,6 +292,16 @@
     font-weight: 900;
     font-size: 1.3rem;
     letter-spacing: -0.01em;
+}
+
+/* Título no mesmo estilo das outras categorias (ex.: "Docinhos" embaixo da foto) */
+.secao__titulo--categoria {
+    font-family: var(--fonte-titulo);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: var(--magenta);
 }
 
 .secao__nota {
@@ -342,7 +448,7 @@
     gap: 2px;
     background:
         radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.75) 0 12%, transparent 13%),
-        linear-gradient(150deg, #fbeff2 0%, var(--rosa) 100%);
+        linear-gradient(150deg, var(--rosa-claro) 0%, var(--rosa) 100%);
     color: #fff;
 }
 
@@ -395,6 +501,11 @@
     height: 20px;
 }
 
+/* Ícones de traço (carteira, carro): em magenta, para aparecerem bem no fundo rosinha */
+.info__icone--linha {
+    color: var(--magenta);
+}
+
 .info h3 {
     font-size: 0.98rem;
     font-weight: 800;
@@ -445,7 +556,7 @@
     border: 2px solid var(--magenta);
     border-radius: 14px;
     background: var(--magenta);
-    color: #fff;
+    color: var(--sobre-magenta);
     font-weight: 800;
     text-decoration: none;
     transition:

@@ -3,9 +3,9 @@
 /* ===== Botões extras ===== */
 
 .botao:disabled {
-    background: #ebdde2;
-    border-color: #ebdde2;
-    color: #a68796;
+    background: var(--desativado-fundo);
+    border-color: var(--desativado-fundo);
+    color: var(--desativado-texto);
     cursor: not-allowed;
     transform: none;
 }
@@ -66,7 +66,7 @@ body.com-pedido .rodape {
     max-width: var(--largura);
     margin: 0 auto;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, #fff 60%, rgba(255, 255, 255, 0));
+    background: linear-gradient(to top, var(--fundo) 60%, transparent);
     animation: barra-sobe 0.35s var(--mola);
 }
 
@@ -80,7 +80,7 @@ body.com-pedido .rodape {
     border: 0;
     border-radius: var(--raio);
     background: var(--magenta);
-    color: #fff;
+    color: var(--sobre-magenta);
     font-weight: 800;
     box-shadow: var(--sombra-forte);
 }
@@ -108,7 +108,7 @@ body.com-pedido .rodape {
     display: grid;
     place-items: center;
     border-radius: 999px;
-    background: #fff;
+    background: var(--sobre-magenta);
     color: var(--magenta);
     font-size: 0.72rem;
     font-weight: 900;
@@ -297,12 +297,12 @@ body:has(dialog[open]) {
     z-index: 5;
     top: 12px;
     left: 12px;
-    background: rgba(255, 255, 255, 0.92);
+    background: color-mix(in srgb, var(--fundo) 92%, transparent);
     box-shadow: var(--sombra);
 }
 
 .fechar--flutuante:hover {
-    background: #fff;
+    background: var(--fundo);
 }
 
 /* ===== Topo do produto no montador ===== */
@@ -373,7 +373,7 @@ body:has(dialog[open]) {
     padding: 4px 9px;
     border-radius: 6px;
     background: var(--texto);
-    color: #fff;
+    color: var(--fundo);
     font-size: 0.68rem;
     font-weight: 900;
     letter-spacing: 0.06em;
@@ -412,6 +412,7 @@ body:has(dialog[open]) {
     padding: 12px 14px;
     border: 1.5px solid var(--linha);
     border-radius: 12px;
+    background: var(--campo);
     resize: vertical;
 }
 
@@ -423,7 +424,7 @@ body:has(dialog[open]) {
 
 textarea::placeholder,
 input::placeholder {
-    color: #b597a6;
+    color: var(--placeholder);
 }
 
 /* Linha de opção: texto à esquerda, marcador ou stepper à direita */
@@ -506,7 +507,7 @@ div.opcao {
     margin: 0;
     display: grid;
     place-items: center;
-    border: 2px solid #cdb3c0;
+    border: 2px solid var(--borda-marcador);
     border-radius: 50%;
     cursor: pointer;
     transition:
@@ -519,7 +520,7 @@ div.opcao {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--sobre-magenta);
     transform: scale(0);
     transition: transform 0.2s var(--mola);
 }
@@ -541,7 +542,7 @@ div.opcao {
     width: 12px;
     height: 7px;
     margin-top: -3px;
-    border: solid #fff;
+    border: solid var(--sobre-magenta);
     border-width: 0 0 2.5px 2.5px;
     border-radius: 0;
     background: none;
@@ -722,7 +723,8 @@ div.opcao {
     padding: 10px 14px;
     border: 1.5px solid var(--linha);
     border-radius: 12px;
-    background: #fff;
+    background: var(--campo);
+    color: var(--texto);
 }
 
 .campo input:focus {
@@ -798,7 +800,7 @@ div.opcao {
     padding: 10px 18px;
     border-radius: 999px;
     background: var(--texto);
-    color: #fff;
+    color: var(--fundo);
     font-weight: 700;
     font-size: 0.9rem;
     opacity: 0;
@@ -812,4 +814,23 @@ div.opcao {
 .aviso-flutuante.visivel {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+
+/* ===== Produto direto na aba (sem o painel por cima) ===== */
+
+/* A seção do produto vai de ponta a ponta: a foto ocupa a largura toda, como no wireframe */
+.secao--produto {
+    padding: 0;
+}
+
+/* Na página, a faixa do grupo para logo abaixo das abas (50px), e não no topo da tela */
+.pagina-produto .grupo__cabeca {
+    top: 50px;
+}
+
+/* O rodapé com o "Adicionar" fica preso embaixo da tela enquanto a categoria está à vista */
+.secao--produto .sheet__pe {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
 }

@@ -10,7 +10,7 @@ import {
 
 const { porUnidade } = validarCardapio(dados);
 const bolo = porUnidade.find((p) => p.id === 'bolo-vulcao')!;
-const palha = porUnidade.find((p) => p.id === 'palha-italiana')!;
+const sobremesas = porUnidade.find((p) => p.id === 'sobremesas')!;
 
 // Ordem dos sabores do bolo no cardapio.json: 0 Brigadeiro (R$ 45), 1 Dois amores (R$ 45),
 // 2 Ninho com Nutella (R$ 50), 3 Brigadeiro com morango (R$ 50), 4 Ninho com morango (R$ 50)
@@ -24,7 +24,7 @@ describe('produtos por unidade', () => {
     });
 
     it('palha italiana: 3 × R$ 7,00 = R$ 21,00', () => {
-        expect(valorPorUnidadeCentavos(palha, [3])).toBe(2100);
+        expect(valorPorUnidadeCentavos(sobremesas, [3])).toBe(2100);
     });
 
     it('pede pelo menos 1 unidade', () => {
@@ -33,7 +33,7 @@ describe('produtos por unidade', () => {
     });
 
     it('respeita o mínimo do cardápio', () => {
-        const comMinimo = { ...palha, minimo: 10 };
+        const comMinimo = { ...sobremesas, minimo: 10 };
         expect(pendenciaPorUnidade(comMinimo, escolha([4]))).toBe('Faltam 6 para o mínimo de 10');
     });
 
@@ -45,7 +45,7 @@ describe('produtos por unidade', () => {
         );
         expect(item).toEqual({
             id: 'id-1',
-            titulo: 'Bolo vulcão · 2 unid.',
+            titulo: 'Bolo Vulcão · 2 unid.',
             detalhes: [
                 '1 Brigadeiro (massa de chocolate)',
                 '1 Ninho com morango (massa de baunilha)',
@@ -55,11 +55,20 @@ describe('produtos por unidade', () => {
         });
     });
 
-    it('palha italiana não repete o nome nos detalhes', () => {
-        const item = montarItemPorUnidade(palha, escolha([3]), 'id-2');
-        expect(item.titulo).toBe('Palha italiana · 3 unid.');
-        expect(item.detalhes).toEqual([]);
+    it('sobremesas mostram o nome da sobremesa escolhida nos detalhes', () => {
+        const item = montarItemPorUnidade(sobremesas, escolha([3]), 'id-2');
+        expect(item.titulo).toBe('Sobremesas · 3 unid.');
+        expect(item.detalhes).toEqual(['3 Palha Italiana']);
         expect(item.valorCentavos).toBe(2100);
+    });
+
+    it('não repete o nome quando o item tem o mesmo nome do produto', () => {
+        const unico = {
+            ...sobremesas,
+            nome: 'Palha Italiana',
+            sabores: [{ nome: 'Palha Italiana', detalhe: '', preco: 7 }],
+        };
+        expect(montarItemPorUnidade(unico, escolha([2]), 'id-3').detalhes).toEqual([]);
     });
 
     it('não deixa montar sem nada escolhido', () => {

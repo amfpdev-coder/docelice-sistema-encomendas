@@ -1,4 +1,4 @@
-/** Regras dos produtos vendidos de 1 em 1: bolo vulcão, palha italiana etc. */
+/** Regras dos produtos vendidos de 1 em 1: bolo vulcão, sobremesas etc. */
 import type { ProdutoPorUnidade } from './cardapio';
 import { centavos } from './dinheiro';
 import { totalUnidades } from './docinhos';
@@ -43,18 +43,16 @@ export function montarItemPorUnidade(
     const pendencia = pendenciaPorUnidade(produto, escolha);
     if (pendencia) throw new Error(pendencia);
 
-    // Com um sabor só (ex.: palha italiana), o título já diz tudo
-    const detalhes =
-        produto.sabores.length === 1
-            ? []
-            : produto.sabores
-                  .map((sabor, i) => ({ sabor, quantidade: escolha.quantidades[i] ?? 0 }))
-                  .filter(({ quantidade }) => quantidade > 0)
-                  .map(({ sabor, quantidade }) =>
-                      sabor.detalhe
-                          ? `${quantidade} ${sabor.nome} (${sabor.detalhe.toLowerCase()})`
-                          : `${quantidade} ${sabor.nome}`,
-                  );
+    // Cada item escolhido vira uma linha. Só fica de fora o item com o mesmo nome do produto,
+    // porque o título já diz tudo
+    const detalhes = produto.sabores
+        .map((sabor, i) => ({ sabor, quantidade: escolha.quantidades[i] ?? 0 }))
+        .filter(({ sabor, quantidade }) => quantidade > 0 && sabor.nome !== produto.nome)
+        .map(({ sabor, quantidade }) =>
+            sabor.detalhe
+                ? `${quantidade} ${sabor.nome} (${sabor.detalhe.toLowerCase()})`
+                : `${quantidade} ${sabor.nome}`,
+        );
 
     const observacao = escolha.observacao.trim();
     if (observacao) detalhes.push(`Obs.: ${observacao}`);

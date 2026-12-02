@@ -1,5 +1,5 @@
 /**
- * Montador de tortas: quantas de cada aro ("− 0 +"), acabamento, massa, 2 recheios,
+ * Montador de tortas, direto na aba: quantas de cada aro ("− 0 +"), acabamento, massa, 2 recheios,
  * observação e opcionais. Acabamento, massa, recheios e opcionais valem para todas.
  */
 import type { Carrinho } from '../dominio/carrinho';
@@ -23,7 +23,6 @@ import { avisar } from './aviso';
 import { escapar } from './dom';
 import { ICONE_MAIS, ICONE_MENOS } from './icones';
 import {
-    abrirPainel,
     cabecaGrupo,
     grupoObservacao,
     ligarObservacao,
@@ -54,8 +53,8 @@ function linhaOpcao(
         </label>`;
 }
 
-export function abrirMontadorTorta(
-    painel: HTMLDialogElement,
+export function mostrarMontadorTorta(
+    area: HTMLElement,
     cardapio: Cardapio,
     carrinho: Carrinho,
 ): void {
@@ -72,12 +71,12 @@ export function abrirMontadorTorta(
             (t, i) => `
             <div class="opcao" data-linha="${i}">
                 <span class="opcao__texto">
-                    <span id="aro-${i}">${escapar(t.nome)}</span>
+                    <span id="torta-aro-${i}">${escapar(t.nome)}</span>
                     <small>${reais(t.preco)} · Serve até ${t.serveAte} pessoas</small>
                 </span>
-                <div class="stepper stepper--vazio" role="group" aria-labelledby="aro-${i}">
+                <div class="stepper stepper--vazio" role="group" aria-labelledby="torta-aro-${i}">
                     <button type="button" class="stepper__btn" data-menos="${i}" aria-label="Uma torta ${escapar(t.nome)} a menos">${ICONE_MENOS}</button>
-                    <output class="stepper__valor" id="qtd-${i}">0</output>
+                    <output class="stepper__valor" id="torta-qtd-${i}">0</output>
                     <button type="button" class="stepper__btn stepper__btn--mais" data-mais="${i}" aria-label="Uma torta ${escapar(t.nome)} a mais">${ICONE_MAIS}</button>
                 </div>
             </div>`,
@@ -107,54 +106,55 @@ export function abrirMontadorTorta(
         )
         .join('');
 
-    painel.innerHTML = `
-        <div class="sheet__corpo">
+    area.innerHTML = `
+        <div class="pagina-produto">
             ${topoProduto(
                 tortas.nome,
                 tortas.descricao,
                 `<small>A partir de</small> ${reais(precoMinimoTortas(tortas))}`,
                 tortas.imagem,
+                'titulo-torta',
             )}
 
-            <section class="grupo" aria-labelledby="g-tamanho">
-                ${cabecaGrupo('g-tamanho', 'Tamanho', 'Escolha quantas quiser de cada aro', 'Obrigatório')}
+            <section class="grupo" aria-labelledby="torta-tamanho">
+                ${cabecaGrupo('torta-tamanho', 'Tamanho', 'Escolha quantas quiser de cada aro', 'Obrigatório')}
                 ${linhasTamanho}
             </section>
 
-            <section class="grupo" role="radiogroup" aria-labelledby="g-acabamento" aria-required="true">
-                ${cabecaGrupo('g-acabamento', 'Acabamento', 'Escolha 1 opção', 'Obrigatório')}
+            <section class="grupo" role="radiogroup" aria-labelledby="torta-acabamento" aria-required="true">
+                ${cabecaGrupo('torta-acabamento', 'Acabamento', 'Escolha 1 opção', 'Obrigatório')}
                 ${linhasAcabamento}
             </section>
 
-            <section class="grupo" role="radiogroup" aria-labelledby="g-massa" aria-required="true">
-                ${cabecaGrupo('g-massa', 'Massa', 'Escolha 1 opção', 'Obrigatório')}
+            <section class="grupo" role="radiogroup" aria-labelledby="torta-massa" aria-required="true">
+                ${cabecaGrupo('torta-massa', 'Massa', 'Escolha 1 opção', 'Obrigatório')}
                 ${linhasMassa}
             </section>
 
-            <section class="grupo" role="group" aria-labelledby="g-recheios">
-                ${cabecaGrupo('g-recheios', 'Recheios', `Escolha ${maxRecheios}`, `0/${maxRecheios}`)}
+            <section class="grupo" role="group" aria-labelledby="torta-recheios">
+                ${cabecaGrupo('torta-recheios', 'Recheios', `Escolha ${maxRecheios}`, `0/${maxRecheios}`)}
                 ${linhasRecheio}
             </section>
 
-            ${grupoObservacao('Ex.: escrever "Parabéns, Ana"')}
+            ${grupoObservacao('Ex.: festa de 1 aninho, tema safári, tons de verde', 'torta-obs')}
 
-            <section class="grupo" role="group" aria-labelledby="g-opcionais">
-                ${cabecaGrupo('g-opcionais', 'Opcionais', 'Escolha quantos quiser', 'Opcional')}
+            <section class="grupo" role="group" aria-labelledby="torta-opcionais">
+                ${cabecaGrupo('torta-opcionais', 'Opcionais', 'Escolha quantos quiser', 'Opcional')}
                 ${linhasOpcional}
             </section>
         </div>
         ${rodapeProduto()}`;
 
-    const lerObservacao = ligarObservacao(painel);
-    const botaoAdicionar = painel.querySelector<HTMLButtonElement>('[data-adicionar]')!;
+    const lerObservacao = ligarObservacao(area);
+    const botaoAdicionar = area.querySelector<HTMLButtonElement>('[data-adicionar]')!;
     const caixas = (nome: string) =>
-        Array.from(painel.querySelectorAll<HTMLInputElement>(`input[name="${nome}"]`));
+        Array.from(area.querySelectorAll<HTMLInputElement>(`input[name="${nome}"]`));
     const radiosAcabamento = caixas('acabamento');
     const caixasRecheio = caixas('recheio');
     const caixasOpcional = caixas('opcional');
 
     const marcado = (nome: string) =>
-        painel.querySelector<HTMLInputElement>(`input[name="${nome}"]:checked`)?.value ?? null;
+        area.querySelector<HTMLInputElement>(`input[name="${nome}"]:checked`)?.value ?? null;
     const detalheDe = (caixa: HTMLInputElement) =>
         caixa.closest('.opcao')!.querySelector<HTMLElement>('[data-detalhe]')!;
 
@@ -172,10 +172,11 @@ export function abrirMontadorTorta(
         const total = totalUnidades(quantidades);
 
         quantidades.forEach((quantidade, i) => {
-            painel.querySelector(`#qtd-${i}`)!.textContent = String(quantidade);
-            painel
-                .querySelector(`[data-linha="${i}"] .stepper`)
-                ?.classList.toggle('stepper--vazio', quantidade === 0);
+            area.querySelector(`#torta-qtd-${i}`)!.textContent = String(quantidade);
+            area.querySelector(`[data-linha="${i}"] .stepper`)?.classList.toggle(
+                'stepper--vazio',
+                quantidade === 0,
+            );
         });
 
         // Acabamento: bloqueado se nenhum aro escolhido aceita; avisa quando algum aro troca
@@ -219,32 +220,32 @@ export function abrirMontadorTorta(
         // Com os 2 recheios marcados, os outros ficam bloqueados
         for (const caixa of caixasRecheio) caixa.disabled = recheiosCompletos && !caixa.checked;
 
-        marcarSelo(painel, 'g-tamanho', total > 0, 'Obrigatório');
-        marcarSelo(painel, 'g-acabamento', escolha.acabamento !== null, 'Obrigatório');
-        marcarSelo(painel, 'g-massa', escolha.massa !== null, 'Obrigatório');
+        marcarSelo(area, 'torta-tamanho', total > 0, 'Obrigatório');
+        marcarSelo(area, 'torta-acabamento', escolha.acabamento !== null, 'Obrigatório');
+        marcarSelo(area, 'torta-massa', escolha.massa !== null, 'Obrigatório');
         marcarSelo(
-            painel,
-            'g-recheios',
+            area,
+            'torta-recheios',
             recheiosCompletos,
             `${escolha.recheios.length}/${maxRecheios}`,
         );
 
         const falta = pendenciasTorta(tortas, escolha);
-        painel.querySelector('[data-status]')!.textContent =
+        area.querySelector('[data-status]')!.textContent =
             falta.length > 0
                 ? `Falta escolher: ${falta.join(', ')}`
                 : temOpcionalACombinar(tortas, escolha)
                   ? 'O valor dos opcionais é combinado pelo WhatsApp'
                   : '';
 
-        painel.querySelector('[data-total]')!.textContent =
+        area.querySelector('[data-total]')!.textContent =
             total > 0 ? formatarReais(precoTortasCentavos(tortas, escolha)) : '';
         botaoAdicionar.disabled = falta.length > 0;
     }
 
-    painel.querySelector('.sheet__corpo')!.addEventListener('change', atualizar);
+    area.querySelector('.pagina-produto')!.addEventListener('change', atualizar);
 
-    painel.querySelectorAll<HTMLButtonElement>('[data-mais]').forEach((botao) => {
+    area.querySelectorAll<HTMLButtonElement>('[data-mais]').forEach((botao) => {
         botao.addEventListener('click', () => {
             const i = Number(botao.dataset.mais);
             quantidades[i] = (quantidades[i] ?? 0) + 1;
@@ -252,14 +253,14 @@ export function abrirMontadorTorta(
         });
     });
 
-    painel.querySelectorAll<HTMLButtonElement>('[data-menos]').forEach((botao) => {
+    area.querySelectorAll<HTMLButtonElement>('[data-menos]').forEach((botao) => {
         botao.addEventListener('click', () => {
             const i = Number(botao.dataset.menos);
             quantidades[i] = Math.max(0, (quantidades[i] ?? 0) - 1);
             atualizar();
             // Se zerou, o "−" some: o foco volta para o "+"
             if (quantidades[i] === 0)
-                painel.querySelector<HTMLElement>(`[data-mais="${i}"]`)?.focus();
+                area.querySelector<HTMLElement>(`[data-mais="${i}"]`)?.focus();
         });
     });
 
@@ -268,10 +269,10 @@ export function abrirMontadorTorta(
             carrinho.adicionar(item);
         }
         const total = totalUnidades(quantidades);
-        painel.close();
+        // Desenha de novo, com tudo zerado
+        mostrarMontadorTorta(area, cardapio, carrinho);
         avisar(total > 1 ? `${total} tortas adicionadas ao pedido` : 'Adicionado ao pedido');
     });
 
     atualizar();
-    abrirPainel(painel);
 }

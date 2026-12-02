@@ -132,10 +132,19 @@ const ProdutoPorUnidadeSchema = z.object({
     descricao: z.string(),
     imagem: z.string().nullable(),
     minimo: z.number().int().positive(),
+    /** Frase de exemplo no campo de observação. Sem ela, aparece "Alguma preferência?" */
+    sugestaoObservacao: z.string().optional(),
+    /** Título do grupo de escolha, ex.: "Escolha as sobremesas". Sem ele, usa o padrão */
+    tituloEscolha: z.string().optional(),
     sabores: z.array(SaborPorUnidadeSchema).min(1),
 });
 
-const InfoSchema = z.object({ titulo: textoObrigatorio, texto: textoObrigatorio });
+const InfoSchema = z.object({
+    titulo: textoObrigatorio,
+    texto: textoObrigatorio,
+    /** Ícone ao lado do título. Sem ele, aparece a forminha de pétalas */
+    icone: z.enum(['pagamento', 'retirada']).optional(),
+});
 
 export const CardapioSchema = z.object({
     loja: LojaSchema,

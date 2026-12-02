@@ -76,9 +76,16 @@ button {
     }
 }
 
-/* No PC: a coluna do app fica sobre um fundo rosinha */
+/* No PC: a coluna do app fica sobre um fundo rosinha, com um traço bem fino nas laterais */
 @media (min-width: 600px) {
     body {
         background: var(--faixa);
+    }
+
+    .loja,
+    .abas,
+    .conteudo,
+    .rodape {
+        border-inline: 1px solid var(--traco);
     }
 }

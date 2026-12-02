@@ -28,8 +28,52 @@
     --toque: 44px;
     --raio: 16px;
 
+    /* Detalhes da interface */
+    --sobre-magenta: #ffffff; /* texto e marcas em cima do magenta */
+    --campo: #ffffff; /* fundo dos campos de digitar */
+    --borda-marcador: #cdb3c0;
+    --placeholder: #b597a6;
+    --desativado-fundo: #ebdde2;
+    --desativado-texto: #a68796;
+    --traco: rgba(138, 26, 82, 0.14); /* traço fino nas laterais da coluna */
+
     /* Sombras e movimento */
     --sombra: 0 6px 24px rgba(107, 18, 64, 0.1);
     --sombra-forte: 0 14px 36px rgba(107, 18, 64, 0.22);
     --mola: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    /* Campos de data, hora e barras de rolagem do navegador seguem o tema */
+    color-scheme: light dark;
+}
+
+/*
+ * Modo escuro: segue o tema do celular ou do computador, sem botão.
+ * Só as cores mudam; o resto do CSS usa as variáveis e se adapta sozinho.
+ * O magenta fica mais claro para continuar legível no fundo escuro.
+ */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --magenta: #e27aa8;
+        --magenta-escuro: #f09cc0;
+        --rosa: #c98a9c;
+        --rosa-claro: #3a2230;
+        --linha: #4a2f3c;
+        --fundo: #1b1116;
+
+        --texto: #f5e8ee;
+        --texto-suave: #c3a6b4;
+        --faixa: #251820;
+        --divisor: #33222b;
+
+        --sobre-magenta: #2a0f1c;
+        --campo: #251820;
+        --borda-marcador: #6e4d5d;
+        --placeholder: #8f7180;
+        --desativado-fundo: #33222b;
+        --desativado-texto: #7f6370;
+        --traco: rgba(226, 122, 168, 0.18);
+
+        --sombra: 0 6px 24px rgba(0, 0, 0, 0.35);
+        --sombra-forte: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
 }
