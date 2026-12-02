@@ -7,6 +7,7 @@ import { dataISO, dataMinimaRetirada, dataPorExtenso } from '../dominio/datas';
 import { formatarReais } from '../dominio/dinheiro';
 import { linkWhatsApp, montarMensagem } from '../dominio/mensagem';
 import { calcularTotais, type Totais } from '../dominio/pedido';
+import { confirmar } from './confirmacao';
 import { escapar } from './dom';
 import { ICONE_DESCER, PETALAS } from './icones';
 import { abrirPainel } from './montador-comum';
@@ -162,8 +163,13 @@ export function abrirSacola(painel: HTMLDialogElement, cardapio: Cardapio, carri
         if (botao?.dataset.remover) carrinho.remover(botao.dataset.remover);
     });
 
-    painel.querySelector('[data-limpar]')!.addEventListener('click', () => {
-        if (carrinho.quantidade() > 0 && !window.confirm('Tirar todos os itens do pedido?')) return;
+    painel.querySelector('[data-limpar]')!.addEventListener('click', async () => {
+        if (carrinho.quantidade() > 0) {
+            const tirar = await confirmar('Tirar todos os itens do pedido?', {
+                confirmar: 'Tirar tudo',
+            });
+            if (!tirar) return;
+        }
         carrinho.esvaziar();
         painel.close();
     });

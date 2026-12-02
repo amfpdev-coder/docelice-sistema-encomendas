@@ -3,7 +3,7 @@
  * o topo com a foto, os grupos de opções, o campo de observação e o rodapé com o botão.
  */
 import { escapar } from './dom';
-import { ICONE_DESCER, ICONE_MAIS, ICONE_MENOS } from './icones';
+import { ICONE_DESCER } from './icones';
 import { imagem } from './imagens';
 
 export function topoProduto(
@@ -46,29 +46,14 @@ export function grupoObservacao(sugestao: string) {
         </section>`;
 }
 
-/**
- * Rodapé com o botão "Adicionar" e o total.
- * Com `comQuantidade`, mostra também o "− 1 +" ao lado do botão (ex.: tortas).
- */
-export function rodapeProduto(comQuantidade = false) {
-    const quantidade = comQuantidade
-        ? `
-            <div class="stepper" role="group" aria-label="Quantidade">
-                <button type="button" class="stepper__btn" data-qtd-menos aria-label="Menos 1">${ICONE_MENOS}</button>
-                <output class="stepper__valor" data-qtd>1</output>
-                <button type="button" class="stepper__btn stepper__btn--mais" data-qtd-mais aria-label="Mais 1">${ICONE_MAIS}</button>
-            </div>`
-        : '';
+export function rodapeProduto() {
     return `
         <footer class="sheet__pe">
             <p class="sheet__status" data-status aria-live="polite"></p>
-            <div class="sheet__acoes">
-                ${quantidade}
-                <button type="button" class="botao botao--adicionar" data-adicionar disabled>
-                    <span>Adicionar</span>
-                    <span data-total></span>
-                </button>
-            </div>
+            <button type="button" class="botao botao--adicionar" data-adicionar disabled>
+                <span>Adicionar</span>
+                <span data-total></span>
+            </button>
         </footer>`;
 }
 

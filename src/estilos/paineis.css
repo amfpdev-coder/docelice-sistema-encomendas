@@ -170,6 +170,60 @@ body:has(dialog[open]) {
     }
 }
 
+/* Caixa de confirmação (ex.: "Tirar todos os itens do pedido?") */
+.confirmacao {
+    width: calc(100% - 48px);
+    max-width: 340px;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: var(--fundo);
+    color: var(--texto);
+    box-shadow: var(--sombra-forte);
+}
+
+.confirmacao[open] {
+    animation: aparece-caixa 0.22s var(--mola);
+}
+
+.confirmacao::backdrop {
+    background: rgba(58, 26, 43, 0.45);
+}
+
+.confirmacao__corpo {
+    padding: 24px 20px 20px;
+    text-align: center;
+}
+
+.confirmacao__corpo p {
+    margin: 0 0 20px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.confirmacao__botoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.confirmacao__botoes .botao {
+    min-height: var(--toque);
+}
+
+@keyframes aparece-caixa {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .sheet__cabeca {
     flex: none;
     display: grid;
@@ -216,17 +270,6 @@ body:has(dialog[open]) {
 
 .sheet__status:empty {
     display: none;
-}
-
-/* Linha do rodapé: quantidade (quando tem) + botão Adicionar, como no iFood */
-.sheet__acoes {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.sheet__acoes .botao--adicionar {
-    flex: 1;
 }
 
 .fechar {
